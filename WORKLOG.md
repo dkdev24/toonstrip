@@ -4,6 +4,19 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
+## Security: glob/minimatch override floors raised (no version bump)
+
+**Date:** 2026-12-03
+
+### Changes
+
+- Dependabot alerts #107 (minimatch, high), #106 (minimatch, medium), #105 (glob, medium): raised `pnpm-workspace.yaml` override floors — glob `^14.0.2` → `^14.0.6`, minimatch `^11.0.1` → `^11.0.8` (postcss override unchanged). Lockfile re-resolved to glob 14.0.7, minimatch 11.0.10; no vulnerable versions remain (`12f1e1a`, pushed → prod deploy).
+- Verified locally (Node 24.22.1, pnpm 11.1.1): `pnpm build` (incl. site), `pnpm lint`, all package tests green (schema 4, core 30, element 11, astro 2, cli 6, react 2, vue 2, next 3, asset-packager 37, packs 5+5). Asset-packager's 2 image tests hit the known 5s timeout on this slow VM and pass with a longer timeout — pre-existing flake, unrelated.
+- GitHub CI still fails on the same 2 `balloon-layout` tests as on 2026-11-11 (runner text measurement; pass locally) — pre-existing, unrelated to this change. Alert closure pending Dependabot rescan.
+- No version bump, no npm publish (lockfile-only; published tarballs unchanged).
+
+---
+
 ## v0.15.9 — Node 24 migration (no package changes)
 
 **Date:** 2026-10-26

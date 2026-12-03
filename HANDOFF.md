@@ -19,7 +19,7 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 
 ## Last Session
 
-2026-11-12 (Dependabot, last 2 alerts; no version bump, no publish): `pnpm-workspace.yaml` overrides `glob: ^14.0.2` and `minimatch: ^11.0.1` (only consumer: js-beautify chain under `@toonstrip/vue`); lockfile glob 14.0.4, minimatch 11.0.5 (`e9c1e74`). Install, build, lint, tests green (asset-packager tests time out when the machine is loaded, pass idle, same as before). The 2026-11-11 bump session (104 alerts → 2) is in WORKLOG.
+2026-12-03 (Dependabot #105/#106/#107; no version bump, no publish): override floors raised — glob `^14.0.6`, minimatch `^11.0.8`; lockfile resolves glob 14.0.7, minimatch 11.0.10 (`12f1e1a`, pushed → prod deploy; site live). Local build (incl. site), lint, tests green (asset-packager 2 tests hit the known 5s timeout on this slow VM, pass with a longer timeout). GitHub CI still red on the pre-existing balloon-layout failures (same 2 tests since 2026-11-11, pass locally). Alerts pending Dependabot rescan. The 2026-11-12 session (overrides first added) is in WORKLOG.
 
 ## Next Actions
 
@@ -33,7 +33,8 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 
 ## Open Issues
 
-- **Dependabot: glob 13.0.7 + minimatch 10.2.6 still open** (2 alerts). Patches need majors (glob 14.0.2, minimatch 11.0.1) blocked by js-beautify@2.0.3's glob ^13 range; not forced (see 2026-11-11 WORKLOG).
+- **Dependabot #105/#106/#107**: patched in lockfile 2026-12-03 (glob 14.0.7, minimatch 11.0.10 via override floors); alert closure pending Dependabot rescan.
+- **GitHub CI red since 2026-11-11**: 2 `balloon-layout` tests fail on runners (text measurement), pass locally. Unrelated to deps; not yet investigated.
 - **Publish with `pnpm publish`, never `npm publish`** (`workspace:*` deps; verify with
   `npm view <pkg>@<version> dependencies`).
 - `toonstrip pack validate` misses a missing torso (checks NEUTRAL only).
