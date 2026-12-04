@@ -19,7 +19,7 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 
 ## Last Session
 
-2026-12-03 (Dependabot #105/#106/#107; no version bump, no publish): override floors raised — glob `^14.0.6`, minimatch `^11.0.8`; lockfile resolves glob 14.0.7, minimatch 11.0.10 (`12f1e1a`, pushed → prod deploy; site live). Local build (incl. site), lint, tests green (asset-packager 2 tests hit the known 5s timeout on this slow VM, pass with a longer timeout). GitHub CI still red on the pre-existing balloon-layout failures (same 2 tests since 2026-11-11, pass locally). Alerts pending Dependabot rescan. The 2026-11-12 session (overrides first added) is in WORKLOG.
+2026-12-04 (Dependabot #108; no version bump, no publish): `ws: ^8.23.0` override added; lockfile resolves ws 8.23.1 (was 8.22.2 via jsdom@25.0.1 test/dev chain; ancient `ws@0.3.5` from another chain is outside the alert's >= 8.0.0 range) (`92e4572`, pushed → prod deploy; site live). Local build (incl. site), lint, tests green (asset-packager 37/37 with 120s timeout; known 5s-timeout flake on this slow VM). GitHub CI still red on the pre-existing balloon-layout failures (same 2 tests since 2026-11-11, pass locally). Alert closure pending Dependabot rescan. Prior: 2026-12-03 glob/minimatch override floors (`12f1e1a`; alerts #105/#106/#107 closed by rescan); 2026-11-12 overrides first added — both in WORKLOG.
 
 ## Next Actions
 
@@ -33,7 +33,7 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 
 ## Open Issues
 
-- **Dependabot #105/#106/#107**: patched in lockfile 2026-12-03 (glob 14.0.7, minimatch 11.0.10 via override floors); alert closure pending Dependabot rescan.
+- **Dependabot #108**: patched in lockfile 2026-12-04 (ws 8.23.1 via override floor); alert closure pending Dependabot rescan.
 - **GitHub CI red since 2026-11-11**: 2 `balloon-layout` tests fail on runners (text measurement), pass locally. Unrelated to deps; not yet investigated.
 - **Publish with `pnpm publish`, never `npm publish`** (`workspace:*` deps; verify with
   `npm view <pkg>@<version> dependencies`).

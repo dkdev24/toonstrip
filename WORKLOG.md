@@ -4,6 +4,19 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
+## Security: ws override floor added (no version bump)
+
+**Date:** 2026-12-04
+
+### Changes
+
+- Dependabot alert #108 (ws, high; patched 8.23.0, vulnerable >= 8.0.0, < 8.23.0): added `ws: ^8.23.0` to `pnpm-workspace.yaml` overrides (postcss/glob/minimatch unchanged). ws 8.22.2 arrived via the jsdom@25.0.1 test/dev chain; lockfile re-resolved to ws 8.23.1, no vulnerable 8.x remains (`92e4572`, pushed → prod deploy). An ancient `ws@0.3.5` from another chain stays in the lockfile — outside the alert's >= 8.0.0 range, unrelated.
+- Verified locally (Node 24.22.1, pnpm 11.1.1): `pnpm build` (incl. site), `pnpm lint`, all package tests green (cli 6, element 11, astro 2, react 2, vue 2, asset-packager 37). Asset-packager's 2 image tests hit the known 5s timeout on this slow VM and pass 37/37 with a 120s timeout — pre-existing flake, unrelated.
+- GitHub CI still fails on the same 2 `balloon-layout` tests as on 2026-11-11 (runner text measurement; pass locally) — pre-existing, unrelated to this change. Alert closure pending Dependabot rescan. (Alerts #105/#106/#107 from the 2026-12-03 patch were closed by rescan.)
+- No version bump, no npm publish (lockfile-only; published tarballs unchanged).
+
+---
+
 ## Security: glob/minimatch override floors raised (no version bump)
 
 **Date:** 2026-12-03
