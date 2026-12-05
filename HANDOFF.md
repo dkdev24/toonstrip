@@ -19,7 +19,7 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 
 ## Last Session
 
-2026-12-05 (CI red fix; no version bump, no publish): balloon-layout CI failures root-caused to font fallback — runner has no CJK font, so @napi-rs/canvas measures COMIC_FONT_FAMILY via DejaVu Sans (75.61px, fits=false) vs local Noto Sans CJK (70.55px, pass). Fix committed locally as `23d59e6` (ci.yml: install fonts-noto-cjk after pnpm install) but **push blocked**: this VM's OAuth token lacks `workflow` scope (push rejected; Contents API 404; SSH blocked by egress proxy). Unblock: `gh auth refresh -s workflow` or push from Daniel's machine, then watch first CI run. Prior: 2026-12-04 Dependabot #108 ws override (`92e4572`, alert fixed by rescan); 2026-12-03 glob/minimatch floors (`12f1e1a`) — both in WORKLOG.
+2026-12-05 (CI red fix; no version bump, no publish): balloon-layout CI failures root-caused to font fallback — runner has no CJK font, so @napi-rs/canvas measures COMIC_FONT_FAMILY via DejaVu Sans (75.61px, fits=false) vs local Noto Sans CJK (70.55px, pass). Fixed by `23d59e6` (ci.yml: install fonts-noto-cjk after pnpm install); pushed after Daniel added the `workflow` scope to this VM's gh token (`gh auth refresh -s workflow`). First CI run on `de1d9d2` green (run 47476835257) — CI red since 2026-11-11 resolved. Prior: 2026-12-04 Dependabot #108 ws override (`92e4572`, alert fixed by rescan); 2026-12-03 glob/minimatch floors (`12f1e1a`).
 
 ## Next Actions
 
@@ -34,7 +34,6 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 ## Open Issues
 
 - **Dependabot #108**: patched in lockfile 2026-12-04 (ws 8.23.1 via override floor); alert closure pending Dependabot rescan.
-- **GitHub CI red since 2026-11-11**: 2 `balloon-layout` tests fail on runners (CJK font missing → DejaVu fallback measures ~7% wider). Fix committed locally (`23d59e6`, fonts-noto-cjk in ci.yml); push blocked on `workflow` token scope — see Last Session.
 - **Publish with `pnpm publish`, never `npm publish`** (`workspace:*` deps; verify with
   `npm view <pkg>@<version> dependencies`).
 - `toonstrip pack validate` misses a missing torso (checks NEUTRAL only).

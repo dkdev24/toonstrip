@@ -2519,3 +2519,9 @@ Next Actions).
 
 - Closes the 2 alerts left open on 2026-11-11. `pnpm-workspace.yaml` `overrides`: `glob: ^14.0.2`, `minimatch: ^11.0.1`; lockfile resolves glob 14.0.4, minimatch 11.0.5. Only consumer is the `js-beautify` dev chain under `@toonstrip/vue`. Commit `e9c1e74`.
 - Verified: install, build, lint, tests pass. `asset-packager` image/sheet tests time out under CPU load (5 s limit) with or without the change, pass 37/37 on an idle machine.
+
+## 2026-12-05 — CI red fix: fonts-noto-cjk on runners (no version bump, no publish)
+
+- GitHub CI had been red since 2026-11-11: 2 `balloon-layout` tests (fits assertions, lines 82/117) failed only on runners. Root cause: the tests measure the `COMIC_FONT_FAMILY` stack ("Comic Sans MS" → … → "Noto Sans CJK KR" → cursive) via @napi-rs/canvas; runners have no CJK font, so measurement fell back to DejaVu Sans ("Hello there." @13px = 75.61px, fits=false) vs Noto Sans CJK locally (70.55px, pass). Reproduced locally by registering DejaVu as "Comic Sans MS" — exactly those 2 tests failed.
+- Fix (`23d59e6`): ci.yml installs `fonts-noto-cjk` after `pnpm install --frozen-lockfile`. No src change, so no UPSTREAM_SYNC cascade.
+- Push needed the `workflow` scope on this VM's gh token (Daniel ran the device-code approval for `gh auth refresh -s workflow`). First CI run on `de1d9d2` green (run 47476835257).
