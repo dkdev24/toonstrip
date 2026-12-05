@@ -19,7 +19,7 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 
 ## Last Session
 
-2026-12-04 (Dependabot #108; no version bump, no publish): `ws: ^8.23.0` override added; lockfile resolves ws 8.23.1 (was 8.22.2 via jsdom@25.0.1 test/dev chain; ancient `ws@0.3.5` from another chain is outside the alert's >= 8.0.0 range) (`92e4572`, pushed → prod deploy; site live). Local build (incl. site), lint, tests green (asset-packager 37/37 with 120s timeout; known 5s-timeout flake on this slow VM). GitHub CI still red on the pre-existing balloon-layout failures (same 2 tests since 2026-11-11, pass locally). Alert closure pending Dependabot rescan. Prior: 2026-12-03 glob/minimatch override floors (`12f1e1a`; alerts #105/#106/#107 closed by rescan); 2026-11-12 overrides first added — both in WORKLOG.
+2026-12-05 (CI red fix; no version bump, no publish): balloon-layout CI failures root-caused to font fallback — runner has no CJK font, so @napi-rs/canvas measures COMIC_FONT_FAMILY via DejaVu Sans (75.61px, fits=false) vs local Noto Sans CJK (70.55px, pass). Fix committed locally as `23d59e6` (ci.yml: install fonts-noto-cjk after pnpm install) but **push blocked**: this VM's OAuth token lacks `workflow` scope (push rejected; Contents API 404; SSH blocked by egress proxy). Unblock: `gh auth refresh -s workflow` or push from Daniel's machine, then watch first CI run. Prior: 2026-12-04 Dependabot #108 ws override (`92e4572`, alert fixed by rescan); 2026-12-03 glob/minimatch floors (`12f1e1a`) — both in WORKLOG.
 
 ## Next Actions
 
@@ -34,7 +34,7 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 ## Open Issues
 
 - **Dependabot #108**: patched in lockfile 2026-12-04 (ws 8.23.1 via override floor); alert closure pending Dependabot rescan.
-- **GitHub CI red since 2026-11-11**: 2 `balloon-layout` tests fail on runners (text measurement), pass locally. Unrelated to deps; not yet investigated.
+- **GitHub CI red since 2026-11-11**: 2 `balloon-layout` tests fail on runners (CJK font missing → DejaVu fallback measures ~7% wider). Fix committed locally (`23d59e6`, fonts-noto-cjk in ci.yml); push blocked on `workflow` token scope — see Last Session.
 - **Publish with `pnpm publish`, never `npm publish`** (`workspace:*` deps; verify with
   `npm view <pkg>@<version> dependencies`).
 - `toonstrip pack validate` misses a missing torso (checks NEUTRAL only).
