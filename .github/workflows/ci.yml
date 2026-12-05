@@ -16,6 +16,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # balloon-layout tests measure COMIC_FONT_FAMILY via @napi-rs/canvas; without a
+      # CJK font the runner falls back to DejaVu Sans (~7% wider) and 2 fits assertions fail.
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
       - run: pnpm build
       - run: pnpm lint
       - run: pnpm test
