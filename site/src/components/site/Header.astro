@@ -83,6 +83,9 @@ const isActive = (href: string) => path === href || path.startsWith(href);
   }
   nav {
     flex: 1;
+    /* Without min-width: 0 the flex item refuses to shrink below the links'
+       min-content (~300px), forcing a 511px layout viewport on a 375px phone. */
+    min-width: 0;
   }
   nav ul {
     display: flex;
@@ -90,6 +93,14 @@ const isActive = (href: string) => path === href || path.startsWith(href);
     list-style: none;
     margin: 0;
     padding: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav ul::-webkit-scrollbar {
+    display: none;
+  }
+  nav li {
+    flex-shrink: 0;
   }
   nav a {
     display: inline-block;
@@ -126,7 +137,13 @@ const isActive = (href: string) => path === href || path.startsWith(href);
     background: var(--paper-sunken);
     color: var(--ink);
   }
-  @media (max-width: 400px) {
+  @media (max-width: 640px) {
+    .site-header__inner {
+      gap: var(--space-8);
+    }
+    nav ul {
+      gap: var(--space-8);
+    }
     .icon-link {
       display: none;
     }

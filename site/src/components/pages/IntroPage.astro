@@ -272,7 +272,7 @@ const faqs: { q: string; a: string }[] = ko
       <p class="caption">{ko ? "이미지로는 안 되는 이유" : "Why not an image?"}</p>
       <h2>{ko ? "PNG가 못 하는 것을 라이브 캔버스는 해냅니다." : "What a live canvas gives you that a PNG can't."}</h2>
     </div>
-    <div class="compare">
+    <div class="compare" tabindex="0" role="region" aria-label={ko ? "비교표" : "Comparison table"}>
       <table>
         <thead>
           <tr><th scope="col"><span class="visually-hidden">{ko ? "속성" : "Property"}</span></th><th scope="col">{ko ? "사전 렌더링된 PNG" : "Pre-rendered PNG"}</th><th scope="col">{ko ? "내보낸 SVG" : "Exported SVG"}</th><th scope="col">toonstrip</th></tr>
@@ -456,6 +456,11 @@ const faqs: { q: string; a: string }[] = ko
     gap: var(--space-16);
   }
 
+  /* The comparison table's min-content (~388px) forced a 412px layout viewport on
+     phones; scroll it inside its wrapper instead (same pattern as .table-scroll). */
+  .compare {
+    overflow-x: auto;
+  }
   .compare th[scope="row"] {
     font-family: var(--font-body);
     font-size: var(--text-small);
