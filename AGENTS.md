@@ -8,51 +8,14 @@ responsive, canvas-based widget. Extraction + generalization of the comic-pane h
 
 ## System Documents
 
-Two documents maintain cross-session state. Read `HANDOFF.md` at the start of every session; read `WORKLOG.md` only when version history matters.
-Update them at the end.
+- `HANDOFF.md`: read at the start of every session; update at the end (current version, Last Session, Next Actions, Open Issues). **Max 50 lines**, checked before saving. A snapshot, not a log: move outdated content into a new `WORKLOG.md` entry.
+- `WORKLOG.md`: history. Do not load at session start; read only when version history matters. Append one entry per version milestone, or for content moved out of `HANDOFF.md`; never edit past entries. Version `x.x.x`: patch = small changes, minor = new subsystems, major = engine-complete milestones.
+- `AGENTS.md` (this file): **max 80 lines**, only what every session needs. Put detail in a linked document.
 
-### HANDOFF.md
+## Scope
 
-- Location: `HANDOFF.md`
-- Purpose: Cross-session context memory.
-- Contains: current version, project status, last session summary, next actions, open
-  issues, key paths.
-- **Max 50 lines.** It is a snapshot, not a log — outdated or superseded content moves to
-  `WORKLOG.md`, never accumulates here.
-- **Read at the start of every session.**
-- **Update at the end of every session.** Replace the Last Session and Next Actions
-  sections. Append to Open Issues as needed. Before saving, check the line count —
-  anything pushing it over 50 lines gets moved into a new `WORKLOG.md` entry instead of
-  staying in the snapshot.
-
-### AGENTS.md
-
-- Location: `AGENTS.md`
-- **Max 80 lines.** Keep only what's needed at the start of every session: what the
-  project is, repo layout, how to orient, the HANDOFF/WORKLOG rules, and core working
-  agreements.
-- Rarely-needed detail belongs in `WORKLOG.md`, a plan doc, or a dedicated file linked
-  from here — not inline here.
-
-### WORKLOG.md
-
-- Location: `WORKLOG.md`
-- Purpose: Persistent project history.
-- Contains: one entry per version milestone, with date, changes, and status.
-- **Do not load at session start.** Read only when version history is directly relevant
-  to the current task.
-- **Append a new entry when a version milestone is reached.** Never edit past entries.
-- Version format: `x.x.x` — increment the patch for small changes, minor for new
-  subsystems, major for engine-complete milestones.
-
-## AI Development Workflow
-
-1. Read `HANDOFF.md` for current state and next actions.
-2. Consult `TOONSTRIP_DEV_PLAN.md` for scope on the milestone in progress. For the
-   public site the scope is `SITE_DEV_PLAN.md` and its UI/UX guide `DESIGN.md`.
-3. Do the work.
-4. Update `HANDOFF.md` (Last Session, Next Actions, Open Issues) and, if a version
-   milestone was reached, append a `WORKLOG.md` entry.
+Consult `TOONSTRIP_DEV_PLAN.md` for scope on the milestone in progress. For the public site the scope
+is `SITE_DEV_PLAN.md` and its UI/UX guide `DESIGN.md`.
 
 ## Working Agreements
 
@@ -70,8 +33,6 @@ Update them at the end.
 - **Publish with `pnpm publish` (from inside the package directory), never plain
   `npm publish`.** This is a pnpm workspace — internal deps use `"workspace:*"`, which
   `pnpm publish` resolves to the real current version before publishing and plain `npm
-  publish` does not, shipping the literal string to the registry instead. Breaks the
-  package for anyone installing it standalone (`EUNSUPPORTEDPROTOCOL`). Happened twice
-  (`@toonstrip/asset-packager` 0.2.1 and again at 0.2.4) before this rule was written.
+  publish` does not, which breaks standalone installs (`EUNSUPPORTEDPROTOCOL`).
   After publishing, `npm view <pkg>@<version> dependencies` to confirm no `workspace:*`
   leaked through.
