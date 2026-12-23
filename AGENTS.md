@@ -8,7 +8,7 @@ responsive, canvas-based widget. Extraction + generalization of the comic-pane h
 
 ## System Documents
 
-Two documents maintain cross-session state. Read them at the start of every session.
+Two documents maintain cross-session state. Read `HANDOFF.md` at the start of every session; read `WORKLOG.md` only when version history matters.
 Update them at the end.
 
 ### HANDOFF.md
