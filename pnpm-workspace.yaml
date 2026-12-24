@@ -15,3 +15,4 @@ overrides:
   # css-select 5/6 and svgo 4 pin css-what 6.2.2/7.0.0 (CVE-2026-141399,
   # Dependabot #109/#110). Force the patched 8.1.x line.
   css-what: ^8.1.0
+  parse5: ^8.1.1
