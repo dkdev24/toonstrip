@@ -179,3 +179,30 @@ test("configure tabs: one tab per panel, preview click opens the panel, add and 
   await page.getByRole("option", { name: "Six cameras" }).click();
   await expect(panelTabs).toHaveCount(6);
 });
+
+test("pose menu lists the character's own poses; a pose it lacks draws anyway and warns", async ({ page }) => {
+  const warnings: string[] = [];
+  page.on("console", (message) => message.type() === "warning" && warnings.push(message.text()));
+  const write = async (pose: string) => {
+    await jsonPane(page).click();
+    await page.keyboard.press("ControlOrMeta+A");
+    const bodies = [{ character: "pip", emotion: { angle: 0, intensity: 1 }, requested: true, pose }];
+    await page.keyboard.insertText(JSON.stringify({ version: 1, panels: [{ backdrop: "meadow", bodies, speakers: [] }] }));
+    await expect(strip(page)).toHaveCount(1);
+  };
+  await page.goto("/playground/");
+  await expect(strip(page)).toHaveCount(3);
+  await page.getByRole("tab", { name: "Strip", exact: true }).click();
+  await page.getByRole("button", { name: "example", exact: true }).click();
+  await write("run");
+  await page.getByRole("tab", { name: "Panel 1" }).click();
+  const pose = page.getByRole("combobox", { name: "Pose" });
+  await expect(pose).toHaveText("run");
+  await pose.click();
+  await expect(page.getByRole("option", { name: "high-five" })).toBeVisible();
+  await page.getByRole("option", { name: "sit" }).click();
+  await expect(jsonPane(page)).toContainText('"pose": "sit"');
+  expect(warnings).toEqual([]);
+  await write("swim");
+  await expect.poll(() => warnings.join()).toContain('"pip" has no "swim" pose');
+});

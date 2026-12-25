@@ -6,11 +6,11 @@
 import { C, O, EXPRESSIONS, at, blush, brow, drop, eye, limb, mouth, spin } from "./kit.mjs";
 
 const NECK = [4, -178];
-const F = -104; // the lid of the suitcase, where the cat sits
+export const F = -104; // the lid of the suitcase, where the cat sits
 
 const paw = (x, y, deg = 0) => at(x, y, `<circle r="15" fill="${C.cat}" ${O()}/><path d="M5 -6 L13 -7 M6 4 L14 4" ${O(4)}/>`, { rotate: deg });
-const leg = (d, deg) => { const [, x, y] = d.match(/(-?[\d.]+) (-?[\d.]+)$/); return limb(d, C.cat, 22) + paw(x, y, deg); };
-const DOWN = { near: leg(`M-18 ${F - 48} L-20 ${F - 10}`, 90), far: leg(`M28 ${F - 48} L28 ${F - 10}`, 90) };
+export const leg = (d, deg) => { const [, x, y] = d.match(/(-?[\d.]+) (-?[\d.]+)$/); return limb(d, C.cat, 22) + paw(x, y, deg); };
+export const DOWN = { near: leg(`M-18 ${F - 48} L-20 ${F - 10}`, 90), far: leg(`M28 ${F - 48} L28 ${F - 10}`, 90) };
 
 const LEGS = {
   NEUTRAL: DOWN,
@@ -21,6 +21,22 @@ const LEGS = {
   DOUBLEPOINT: { near: leg(`M-24 ${F - 40} Q20 ${F - 10} 76 ${F - 24}`, -4), behind: leg(`M36 ${F - 50} Q74 ${F - 44} 108 ${F - 60}`, -12) },
   SHRUG: { near: leg(`M-30 ${F - 46} Q-64 ${F - 22} -90 ${F - 50}`, -140), behind: leg(`M38 ${F - 46} Q74 ${F - 22} 100 ${F - 50}`, -40) },
 };
+
+const SUITCASE = `
+      <path d="M-20 ${F - 2} v-16 q0 -8 8 -8 h34 q8 0 8 8 v16" fill="none" ${O(9)}/>
+      <rect x="-104" y="${F}" width="216" height="150" rx="16" fill="${C.case}" ${O()}/>
+      <path d="M-104 ${F + 34} H112" fill="none" ${O(5)}/>
+      <rect x="-70" y="${F}" width="26" height="150" fill="${C.caseD}" ${O(5)}/><rect x="52" y="${F}" width="26" height="150" fill="${C.caseD}" ${O(5)}/>
+      <rect x="-68" y="${F + 26}" width="22" height="18" rx="3" fill="${C.brass}" ${O(4)}/><rect x="54" y="${F + 26}" width="22" height="18" rx="3" fill="${C.brass}" ${O(4)}/>
+      `;
+
+/** The cat upright on its haunches. `wrap` moves the cat but not the suitcase. */
+export function seated(g, { suitcase = true, wrap = (body) => body } = {}) {
+  const tail = g.tailUp ? `M-40 ${F - 14} Q-104 ${F - 8} -98 ${F - 62} Q-96 ${F - 84} -112 ${F - 90}` : `M-40 ${F - 14} Q-96 ${F - 6} -92 ${F + 34} Q-90 ${F + 58} -106 ${F + 62}`;
+  return (suitcase ? SUITCASE : "") + wrap(`${limb(tail, C.cat, 19)}${g.behind ?? ""}
+      <path d="M-48 ${F} Q-66 ${F - 92} 4 ${F - 104} Q72 ${F - 92} 56 ${F}Z" fill="${C.cat}" ${O()}/>
+      ${g.far ?? ""}${g.near ?? ""}`);
+}
 
 export const cat = {
   id: "station-cat", name: "Station cat", neck: NECK, window: 300, left: -144,
@@ -43,17 +59,5 @@ export const cat = {
       <path d="M-38 -204 L-74 -211 M-38 -197 L-72 -192 M56 -204 L86 -210 M56 -197 L84 -192" ${O(3)}/>
       ${e.sweat ? drop(-58, -250, 0.7) : ""}${e.tear ? drop(L - 6, -204, 0.62) : ""}`);
   },
-  body(pose) {
-    const g = LEGS[pose];
-    const tail = g.tailUp ? `M-40 ${F - 14} Q-104 ${F - 8} -98 ${F - 62} Q-96 ${F - 84} -112 ${F - 90}` : `M-40 ${F - 14} Q-96 ${F - 6} -92 ${F + 34} Q-90 ${F + 58} -106 ${F + 62}`;
-    return `
-      <path d="M-20 ${F - 2} v-16 q0 -8 8 -8 h34 q8 0 8 8 v16" fill="none" ${O(9)}/>
-      <rect x="-104" y="${F}" width="216" height="150" rx="16" fill="${C.case}" ${O()}/>
-      <path d="M-104 ${F + 34} H112" fill="none" ${O(5)}/>
-      <rect x="-70" y="${F}" width="26" height="150" fill="${C.caseD}" ${O(5)}/><rect x="52" y="${F}" width="26" height="150" fill="${C.caseD}" ${O(5)}/>
-      <rect x="-68" y="${F + 26}" width="22" height="18" rx="3" fill="${C.brass}" ${O(4)}/><rect x="54" y="${F + 26}" width="22" height="18" rx="3" fill="${C.brass}" ${O(4)}/>
-      ${limb(tail, C.cat, 19)}${g.behind ?? ""}
-      <path d="M-48 ${F} Q-66 ${F - 92} 4 ${F - 104} Q72 ${F - 92} 56 ${F}Z" fill="${C.cat}" ${O()}/>
-      ${g.far ?? ""}${g.near ?? ""}`;
-  },
+  body: (pose) => seated(LEGS[pose]),
 };

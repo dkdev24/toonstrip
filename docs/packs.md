@@ -84,6 +84,9 @@ interface PackedPart {
   x: number;              // where a speech-balloon tail attaches
   figure: { x: number; y: number; width: number; height: number };  // this part's rect in the sheet
   aura: { x: number; y: number; width: number; height: number } | null; // a halo, drawn before the figure
+  pose?: string;          // torsos: the pack's own pose name (see "Named poses")
+  headTilt?: number;      // named poses: radians the head turns about the neck, clockwise
+  lift?: number;          // named poses: the lowest point's height off the ground, in sheet pixels
 }
 ```
 
@@ -100,11 +103,19 @@ silently fail to render (`figureFor` returns `null` and nothing is drawn) —
 this is a known gap, see `NOTES.md` "M5".
 
 **Gestures:** `pose`/`Body.pose` in a `ComicStripDocument` (`"wave"` /
-`"point"` / `"shrug"`) resolves against a torso whose `angle` matches the
-corresponding sentinel value (`1001`/`1002`/`1005` — see
-`packages/core/src/emotion.ts` and `render.ts`'s `emotionOptionsFor`), not
+`"point"` / `"point-self"` / `"double-point"` / `"shrug"`) resolves against a torso whose `angle` matches the
+corresponding sentinel value (`1001`–`1005` in that order — see
+`packages/core/src/emotion.ts`'s `gestureAngle`), not
 against the normal 0–2π emotion-wheel range. To support a gesture, declare a
-torso at that exact angle; you don't need to support all three.
+torso at that exact angle; you don't need to support them all.
+
+**Named poses:** a torso with a `pose` name of your own (`"run"`, `"sit"`) is
+drawn when a document asks for that name. Give it `angle: 1000`
+(`NAMED_POSE_ANGLE`), which nothing else matches, so renderers from before
+named poses skip it. Its `cx`/`cy` say where *this* body's neck is, and the
+figure is sized by the character's NEUTRAL height, so a crouch stays a crouch.
+Several torsos may share one name and are cycled like any other variants. A
+character without the requested pose draws its usual torso.
 
 ## Backdrops
 

@@ -17,7 +17,7 @@ pose table, and backdrop images. The renderer never ships art of its own.
 | Pack | npm | name | Contents |
 |---|---|---|---|
 | Comic Chat | `@toonstrip/pack-comic-chat` | `comic-chat` | 15 characters, 3 backdrops. The original Microsoft Comic Chat art, MIT. |
-| Example | `@toonstrip/pack-example` | `example` | 3 characters (`pip`, `dori`, `station-cat`), 7 backdrops (`meadow`, `ticket-office`, `umbrella-wall`, `station-night`, `platform-bench`, `office-window`, `plain-wall`). Original art, drawn from code, MIT. |
+| Example | `@toonstrip/pack-example` | `example` | 3 characters (`pip`, `dori`, `station-cat`), ten [named poses](/docs/emotions-and-poses/#poses-a-pack-adds) each, 7 backdrops (`meadow`, `ticket-office`, `umbrella-wall`, `station-night`, `platform-bench`, `office-window`, `plain-wall`). Original art, drawn from code, MIT. |
 
 <CodeAndStrip doc={pip} packs={["example"]} title="The example pack" layout="side" />
 
@@ -90,18 +90,23 @@ interface PackedPart {
   kind: "face" | "torso" | "body";
   index: number;
   emotion: string;         // "NEUTRAL", "HAPPY", … or a gesture name
-  angle: number;           // wheel angle, or 1001 wave / 1002 point / 1005 shrug
+  angle: number;           // wheel angle, or a gesture's fixed value, see below
   intensity: number;
   cx: number; cy: number;  // neck socket
   cxDelta: number; cyDelta: number;
   x: number;               // where a balloon tail attaches
   figure: { x: number; y: number; width: number; height: number };
   aura: { x: number; y: number; width: number; height: number } | null;
+  pose?: string;           // torsos: your own pose name, e.g. "run" (angle is then 1000)
+  headTilt?: number;       // named poses: radians the head turns about the neck
+  lift?: number;           // named poses: height off the ground, in sheet pixels
 }
 ```
 
 Minimum: one face with `emotion: "NEUTRAL"` and one torso. Gestures are torsos at the
-sentinel angles (`1001` wave, `1002` point, `1005` shrug); support the ones you draw.
+sentinel angles (`1001` wave, `1002` point, `1003` point-self, `1004` double-point, `1005`
+shrug); support the ones you draw. A pose of your own is a torso with a `pose` name and angle
+`1000`, and documents ask for it by that name.
 
 ## Validate
 

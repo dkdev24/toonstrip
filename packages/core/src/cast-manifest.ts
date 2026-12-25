@@ -16,6 +16,13 @@ export interface SheetRect {
   height: number;
 }
 
+/**
+ * The `angle` of every torso that carries a {@link PackedPart.pose}. It is off
+ * the emotion wheel and matches no gesture, so neither an emotion nor a
+ * renderer older than named poses ever picks one by accident.
+ */
+export const NAMED_POSE_ANGLE = 1000;
+
 /** One drawing in a sheet, plus everything the face/torso join needs. */
 export interface PackedPart {
   kind: "face" | "torso" | "body";
@@ -32,6 +39,12 @@ export interface PackedPart {
   /** Where a balloon tail attaches. */
   x: number;
   figure: SheetRect;
+  /** Torsos only: the name a document asks for this drawing by, e.g. `run`. */
+  pose?: string;
+  /** Named poses only: radians the head turns about the neck, clockwise. */
+  headTilt?: number;
+  /** Named poses only: how far the drawing's lowest point is off the ground, in sheet pixels. */
+  lift?: number;
   /** The halo, when the pose has one. Drawn before any figure. */
   aura: SheetRect | null;
 }

@@ -311,6 +311,17 @@ export async function sliceCharacterSheet(
         return;
       }
 
+      if (parsed.pose) {
+        // Cells are rescaled to the width of the NEUTRAL one, which would
+        // shrink a running figure to the width of a standing one.
+        diagnostics.push({
+          level: "error",
+          file: cellLabel,
+          message: `named poses cannot be sheet cells — save this one as its own file, ${name}.png`,
+        });
+        return;
+      }
+
       let cell = trimCell(cropRaster(sheet, cellBox(x, y, columnIndex, rowIndex)), decl);
       if (parsed.kind === "face") cell = eraseBelowChin(cell);
       if (tolerance !== null) keyBackground(cell, tolerance);

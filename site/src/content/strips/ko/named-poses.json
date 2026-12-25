@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "panels": [
+    {
+      "backdrop": "platform-bench",
+      "camera": "wide",
+      "bodies": [
+        {
+          "character": "dori",
+          "emotion": {
+            "angle": 0.7853981633974483,
+            "intensity": 1
+          },
+          "requested": true,
+          "pose": "think"
+        },
+        {
+          "character": "station-cat",
+          "emotion": {
+            "angle": 1.5707963267948966,
+            "intensity": 1
+          },
+          "requested": true,
+          "pose": "sit"
+        }
+      ],
+      "speakers": [
+        {
+          "speaker": "dori",
+          "balloon": "thought",
+          "text": "마지막 우산은 어디로 갔을까?"
+        }
+      ]
+    },
+    {
+      "backdrop": "meadow",
+      "camera": "wide",
+      "bodies": [
+        {
+          "character": "pip",
+          "emotion": {
+            "angle": 4.71238898038469,
+            "intensity": 1
+          },
+          "requested": true,
+          "pose": "run"
+        }
+      ],
+      "speakers": []
+    },
+    {
+      "backdrop": "meadow",
+      "camera": "wide",
+      "bodies": [
+        {
+          "character": "pip",
+          "emotion": {
+            "angle": 5.497787143782138,
+            "intensity": 1
+          },
+          "requested": true,
+          "pose": "high-five"
+        },
+        {
+          "character": "dori",
+          "emotion": {
+            "angle": 0.0,
+            "intensity": 1
+          },
+          "requested": true,
+          "pose": "high-five"
+        }
+      ],
+      "speakers": [
+        {
+          "speaker": "pip",
+          "balloon": "speech",
+          "text": "찾았어요!"
+        }
+      ]
+    }
+  ]
+}

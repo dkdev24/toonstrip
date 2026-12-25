@@ -49,3 +49,15 @@ export function emotionAngle(index: number): number {
 export function isGesture(angle: number): boolean {
   return angle > 2 * Math.PI;
 }
+
+/** The gestures a document can ask for by name in any pack that draws them. */
+const GESTURES = new Map<string, number>([
+  ["wave", 1001], ["point", 1002], ["point-self", 1003], ["double-point", 1004], ["shrug", 1005],
+]);
+
+export const GESTURE_NAMES: readonly string[] = [...GESTURES.keys()];
+
+/** The sentinel for a built-in gesture name; undefined for a pack's own pose name. */
+export function gestureAngle(pose: string): number | undefined {
+  return GESTURES.get(pose);
+}

@@ -7,7 +7,7 @@
  * geometry below, re-expressed as `drawImage` calls against a sprite sheet.
  */
 
-import { selectComplexPose } from "./pose.js";
+import { firstNeutral, selectComplexPose } from "./pose.js";
 import type { EmotionOption } from "./emotion.js";
 import type { CastManifest, PackedAvatar, PackedPart } from "./cast-manifest.js";
 
@@ -35,6 +35,18 @@ export interface Figure {
   faceX: number;
   facePos: { x: number; y: number };
   torsoPos: { x: number; y: number };
+  /** Set only when the torso is a pack's named pose. */
+  posed?: {
+    /**
+     * This character's height at rest. A sitting, leaping or fallen figure is
+     * sized by it, not stretched to the panel's fill height by its own box.
+     */
+    standingHeight: number;
+    /** Where the head starts, from the top: a raised fist can sit above it. */
+    headTop: number;
+    headTilt: number;
+    lift: number;
+  };
 }
 
 /**
@@ -68,17 +80,22 @@ function rotate<T>(items: readonly T[], start: number): T[] {
  * above and left of the torso, so everything is rebased onto it.
  */
 export function figureFor(
-  avatar: PackedAvatar, options: readonly EmotionOption[], cycle: PoseCycle,
+  avatar: PackedAvatar, options: readonly EmotionOption[], cycle: PoseCycle, pose?: string,
 ): Figure | null {
   const faces = rotate(avatar.faces, cycle.face + 1);
   const torsos = rotate(avatar.torsos, cycle.torso + 1);
   const chosen = selectComplexPose(faces, torsos, options);
   const face = chosen.face;
-  const torso = chosen.torso;
+  // A pack-named pose overrides the torso the emotion wheel would have picked;
+  // a pack without it keeps that pick, so an unknown name still draws a figure.
+  const named = pose === undefined ? undefined : torsos.find((t) => t.pose === pose);
+  const torso = named ?? chosen.torso;
   if (!face || !torso) return null;
 
   cycle.face = avatar.faces.indexOf(face);
   cycle.torso = avatar.torsos.indexOf(torso);
+
+  if (named) return posedFigure(avatar, face, named);
 
   const xOffset = torso.cx + face.cxDelta - face.cx;
   const yOffset = torso.cy + face.cyDelta - face.cy;
@@ -96,6 +113,43 @@ export function figureFor(
     headHeight: yOffset + face.figure.height - top,
     faceX: face.x + xOffset - left,
     facePos, torsoPos,
+  };
+}
+
+/** {@link figureFor}'s join, with the head free to turn about the neck. */
+function posedFigure(avatar: PackedAvatar, face: PackedPart, torso: PackedPart): Figure {
+  const headTilt = torso.headTilt ?? 0;
+  const neck = { x: torso.cx + face.cxDelta, y: torso.cy + face.cyDelta };
+  const cos = Math.cos(headTilt);
+  const sin = Math.sin(headTilt);
+  const turn = (x: number, y: number) => ({
+    x: neck.x + (x - face.cx) * cos - (y - face.cy) * sin,
+    y: neck.y + (x - face.cx) * sin + (y - face.cy) * cos,
+  });
+  const { width: fw, height: fh } = face.figure;
+  const corners = [turn(0, 0), turn(fw, 0), turn(0, fh), turn(fw, fh)];
+  const xs = corners.map((c) => c.x);
+  const ys = corners.map((c) => c.y);
+  const left = Math.min(0, ...xs);
+  const top = Math.min(0, ...ys);
+  const bottom = Math.max(torso.figure.height, ...ys);
+  const standing = firstNeutral(avatar.torsos)!;
+  const rest = firstNeutral(avatar.faces)!;
+  return {
+    avatar, face, torso,
+    width: Math.max(torso.figure.width, ...xs) - left,
+    height: bottom - top,
+    headHeight: Math.max(...ys) - top,
+    faceX: turn(fw / 2, fh / 2).x - left,
+    facePos: { x: neck.x - face.cx - left, y: neck.y - face.cy - top },
+    torsoPos: { x: -left, y: -top },
+    posed: {
+      standingHeight: Math.max(standing.figure.height, standing.cy - rest.cy + rest.figure.height)
+        - Math.min(0, standing.cy - rest.cy),
+      headTop: Math.min(...ys) - top,
+      headTilt,
+      lift: torso.lift ?? 0,
+    },
   };
 }
 
@@ -126,12 +180,22 @@ export function drawFigure(
   }
   const part = (p: PackedPart, rect: typeof p.figure | null, pos: { x: number; y: number }) => {
     if (!rect) return;
+    const tilt = p === face ? (figure.posed?.headTilt ?? 0) : 0;
+    if (tilt !== 0) {
+      ctx.save();
+      const nx = (pos.x + p.cx) * scale;
+      const ny = (pos.y + p.cy) * scale;
+      ctx.translate(nx, ny);
+      ctx.rotate(tilt);
+      ctx.translate(-nx, -ny);
+    }
     ctx.drawImage(
       sheet, rect.x, rect.y, rect.width, rect.height,
       // The aura rect and the figure rect share dimensions (packed as a pair),
       // so one placement serves both.
       pos.x * scale, pos.y * scale, rect.width * scale, rect.height * scale,
     );
+    if (tilt !== 0) ctx.restore();
   };
 
   part(torso, torso.aura, torsoPos);

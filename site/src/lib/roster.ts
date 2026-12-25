@@ -9,7 +9,7 @@
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { PackedAvatar, SheetRect } from "@toonstrip/core";
+import { gestureAngle, GESTURE_NAMES, type PackedAvatar, type SheetRect } from "@toonstrip/core";
 
 export interface RosterEntry {
   id: string;
@@ -20,6 +20,8 @@ export interface RosterEntry {
   sheetHeight: number;
   /** The neutral face (or neutral torso when the pack has no separate faces). */
   thumb: SheetRect;
+  /** Every `pose` this character has a drawing for: gestures first, then the pack's own names. */
+  poses: string[];
 }
 
 export interface BackdropEntry {
@@ -45,6 +47,11 @@ function readPack(specifier: string): { dir: string; pack: PackJson } {
   return { dir, pack };
 }
 
+function posesOf({ torsos }: PackedAvatar): string[] {
+  const gestures = GESTURE_NAMES.filter((name) => torsos.some((t) => t.angle === gestureAngle(name)));
+  return [...new Set([...gestures, ...torsos.flatMap((t) => (t.pose ? [t.pose] : []))])];
+}
+
 function neutral(parts: PackedAvatar["faces"]): SheetRect | null {
   const pick = parts.find((p) => p.emotion === "NEUTRAL") ?? parts[0];
   return pick ? pick.figure : null;
@@ -67,6 +74,7 @@ export function loadRoster(specifiers: string[]): { characters: RosterEntry[]; b
         sheetWidth: manifest.sheetWidth,
         sheetHeight: manifest.sheetHeight,
         thumb,
+        poses: posesOf(manifest),
       });
     }
     for (const b of pack.backdrops) {

@@ -17,6 +17,20 @@ export interface AnchorPoint {
 }
 
 /**
+ * What one torso drawing says about itself. Every other torso shares the
+ * character's NEUTRAL neck, which only holds while the body stays put; a body
+ * that leans, sits or falls has to say where its neck went.
+ */
+export interface PoseDecl {
+  /** Where the head joins, in this drawing's own *input canvas* pixels. */
+  neck?: AnchorPoint;
+  /** Named poses only: degrees the head turns about the neck, clockwise. */
+  headTilt?: number;
+  /** Named poses only: input-canvas pixels between the ground and the drawing's lowest point. */
+  lift?: number;
+}
+
+/**
  * Common to both sheet kinds (dev plan §15). The grid is declared, any shape:
  * a backdrop sheet from its `ids` (plus an optional column count), a character
  * sheet from its `layout`. Cells no name reaches are unused.
@@ -69,6 +83,8 @@ export interface SourceCharacterDecl {
   torsoFirst?: boolean;
   /** Explicit join points; wins over a marker pixel and over the convention. */
   anchors?: { face?: AnchorPoint; torso?: AnchorPoint };
+  /** Per-drawing details, keyed by the filename between `torso-` and `.png`: `run`, `high-five-2`, `WAVE`. */
+  poses?: Record<string, PoseDecl>;
   /** Per-character override of the spec's head-into-collar overlap. */
   joinOverlap?: number;
   /** Per-character override of the spec's `faceScale`. */
@@ -100,6 +116,8 @@ export interface SourceJson {
 export interface SourcePart {
   kind: PartKind;
   emotion: string;
+  /** A pose of the pack's own naming, which documents ask for by this name. */
+  pose?: string;
   intensity: number;
   variant: number;
   /** Filename (real, or the cell name a sheet gave it), for diagnostics. */
@@ -223,4 +241,9 @@ export function readSource(dir: string): SourcePack {
   }));
 
   return { dir, json, spec, characters, backdrops, backdropSheets };
+}
+
+/** The `poses` key a torso file answers to, or null for a face. */
+export function poseKey(part: SourcePart): string | null {
+  return part.kind === "torso" ? part.file.slice("torso-".length, -".png".length) : null;
 }

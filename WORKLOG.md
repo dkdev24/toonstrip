@@ -4,6 +4,25 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
+## 0.17.0: named poses
+
+**Date:** 2026-12-25 (not published yet)
+
+### Changes
+
+- `Body.pose` is an open string. A torso may carry a `pose` name plus `headTilt` and `lift`; `figureFor` picks it by name and sizes the figure by the character's NEUTRAL height, so a crouch or a fall is not stretched to the panel's fill height. Named torsos sit at angle 1000 (`NAMED_POSE_ANGLE`), which older renderers never select.
+- `point-self` and `double-point` now have document names. `missingPoses` reports poses that fell back; the element, `toonstrip render` and the site's strip check use it. It found two docs strips asking for a `shrug` their character lacks, and the docs claiming every Comic Chat character has one (only `dan` and `tongtyed` do). All fixed.
+- `asset-packager`: `torso-<name>.png` in lowercase is a named pose, `poses` in `source.json` gives its neck, tilt and lift, and a larger canvas keeps the NEUTRAL scale. Named poses pack below the resting art, so existing rects do not move. Sheet cells cannot hold one, because cells are rescaled to the NEUTRAL width.
+- `pack-example` 0.3.0: ten poses for each of the three characters (`packages/pack-example-art/art/poses.mjs`).
+- Playground: the pose control is a menu of what the character has.
+
+### Notes
+
+- 2,592 panels from both packs, rendered before and after, are byte-identical with the old pack files.
+- Not ported to `grues-in-comic`: this is new behaviour, not a fix, and that renderer follows the 1996 source.
+
+---
+
 ## 0.16.1: element cache fix released
 
 **Date:** 2026-12-25

@@ -9,7 +9,27 @@
  * a palette, so any manifest entry that carries `{ angle, intensity }` can be
  * passed straight through.
  */
-import { isGesture, type Emotion, type EmotionOption } from "./emotion.js";
+import type { ComicStripDocument } from "@toonstrip/schema";
+import type { CastManifest } from "./cast-manifest.js";
+import { gestureAngle, isGesture, type Emotion, type EmotionOption } from "./emotion.js";
+
+/**
+ * Poses a document asks for that its characters do not have. They still draw,
+ * in the usual torso, so this is what tells a typo from a choice.
+ */
+export function missingPoses(
+  doc: ComicStripDocument, manifest: CastManifest,
+): { character: string; pose: string }[] {
+  const missing = new Map<string, { character: string; pose: string }>();
+  for (const { character, pose } of doc.panels.flatMap((panel) => panel.bodies)) {
+    const avatar = manifest.cast[character];
+    if (pose === undefined || !avatar) continue;
+    const gesture = gestureAngle(pose);
+    if (avatar.torsos.some((t) => t.pose === pose || (gesture !== undefined && t.angle === gesture))) continue;
+    missing.set(`${character}\n${pose}`, { character, pose });
+  }
+  return [...missing.values()];
+}
 
 /** Normalize into (-PI, PI]. */
 export function normalizeAngle(value: number): number {

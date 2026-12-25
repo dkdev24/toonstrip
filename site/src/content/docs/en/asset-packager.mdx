@@ -131,6 +131,32 @@ A per-pose file **overrides** a sheet cell of the same name. That is the fix for
 cell: regenerate that pose on its own with the sheet as reference, drop it in as
 `characters/<id>/face-LAUGH.png`, rebuild. No edit to `source.json`.
 
+### Poses of your own
+
+A lowercase torso name is a pose of your own: save `torso-run.png`, and documents can ask for
+`"pose": "run"`. A body that leans, sits or falls takes its neck along, so say where it went:
+
+```json
+{
+  "characters": [
+    {
+      "id": "pim",
+      "poses": {
+        "run": { "neck": { "x": 590, "y": 410 }, "headTilt": 6, "lift": 40 }
+      }
+    }
+  ]
+}
+```
+
+`neck` is in the drawing's own pixels; a magenta marker pixel in the drawing does the same job.
+`headTilt` is in degrees, clockwise. `lift` is how far the lowest point of the drawing is off the
+ground. All three are optional.
+
+Draw the character at the same size as in `torso-NEUTRAL.png`. If the pose needs more room, use a
+larger square canvas rather than a smaller drawing; the scale is kept. Named poses are always
+separate files, never sheet cells.
+
 ## The join
 
 A face and a torso are separate drawings composited at render time, so the packager has to
@@ -143,10 +169,10 @@ know where the head meets the neck. Three routes, in priority order:
 
 The join is derived once per character from its **NEUTRAL** pose and reused for every other
 pose. Keep the head and body in the same place across poses and change only the expression or
-the arms.
+the arms, or give the drawing its own `neck` under `poses`, as above.
 
 A wrong join still produces a *valid* pack, which is what `--preview` is for: it composites
-each character's NEUTRAL pair and crosses the join, so a floating or buried head is visible
+each character's NEUTRAL pair and every named pose, and crosses the join, so a floating or buried head is visible
 at a glance. Look at it before shipping.
 
 ## Errors vs warnings

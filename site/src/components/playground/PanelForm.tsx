@@ -28,7 +28,6 @@ import {
 } from "../../lib/playground/state";
 
 const CAMERAS: CameraPreset[] = ["establishing", "wide", "medium", "over-shoulder", "close-up", "reaction"];
-const POSES = ["none", "wave", "point", "shrug"] as const;
 
 const DASHED = "w-full justify-center border border-dashed border-border-strong text-muted-foreground hover:text-foreground";
 
@@ -238,11 +237,15 @@ function PanelEditor({ panel, index, total, strings, lang }: { panel: Panel; ind
                     </div>
                     <div>
                       <Label>{strings.character.pose}</Label>
-                      <ToggleGroup type="single" class="mt-1" value={body.pose ?? "none"} onValueChange={(pose: (typeof POSES)[number]) => pose && updateBody(index, j, { pose: pose === "none" ? undefined : pose })} aria-label={strings.character.pose}>
-                        {POSES.map((pose) => (
-                          <ToggleGroupItem key={pose} value={pose}>{pose}</ToggleGroupItem>
-                        ))}
-                      </ToggleGroup>
+                      <Select value={body.pose ?? "none"} onValueChange={(pose: string) => updateBody(index, j, { pose: pose === "none" ? undefined : pose })}>
+                        <SelectTrigger class="mt-1" aria-label={strings.character.pose}><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {/* A pose typed into the JSON stays listed even when this character lacks it. */}
+                          {[...new Set(["none", ...(c?.poses ?? []), ...(body.pose ? [body.pose] : [])])].map((pose) => (
+                            <SelectItem key={pose} value={pose}>{pose}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                     {!hasLine && (
                       <Checkbox label={strings.character.keepOnStage} checked={!!body.requested} onChange={(e) => updateBody(index, j, { requested: (e.currentTarget as HTMLInputElement).checked || undefined })} />

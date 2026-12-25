@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { createCanvas, GlobalFonts, loadImage, type Image } from "@napi-rs/canvas";
-import { copyCycles, layoutStrip, renderPanel, selectFigures, type Cast, type CastManifest, type PackedAvatar, type PackedBackdrop, type PoseCycle } from "@toonstrip/core";
+import { copyCycles, layoutStrip, missingPoses, renderPanel, selectFigures, type Cast, type CastManifest, type PackedAvatar, type PackedBackdrop, type PoseCycle } from "@toonstrip/core";
 import { validateDocument, type ComicStripDocument } from "@toonstrip/schema";
 
 const GUTTER = 10;
@@ -41,6 +41,8 @@ export interface RenderResult {
   cssWidth: number;
   cssHeight: number;
   columns: number;
+  /** Poses the document asks for that the character lacks; the usual torso was drawn. */
+  missingPoses: { character: string; pose: string }[];
 }
 
 interface PackJson {
@@ -135,7 +137,7 @@ export async function renderDocument(input: unknown, options: RenderOptions = {}
     ctx.drawImage(panelCanvas, col * (layout.panelWidth + GUTTER), row * (layout.panelHeight + GUTTER), layout.panelWidth, layout.panelHeight);
   });
 
-  return { png: canvas.toBuffer("image/png"), width: canvas.width, height: canvas.height, cssWidth: outW, cssHeight: outH, columns };
+  return { png: canvas.toBuffer("image/png"), width: canvas.width, height: canvas.height, cssWidth: outW, cssHeight: outH, columns, missingPoses: missingPoses(doc, cast.manifest) };
 }
 
 export interface PlaceholderImage {

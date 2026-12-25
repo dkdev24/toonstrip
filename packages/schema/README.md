@@ -42,7 +42,8 @@ validateDocument(doc); // throws ComicStripValidationError on a malformed shape
 - `Panel` — a backdrop id, optional room title/camera preset/darkness, the
   `Body[]` on stage, and the `Line[]` spoken this panel
 - `Body` — a character id, an `Emotion` (`angle`/`intensity` on the emotion
-  wheel), an optional gesture (`"wave" | "point" | "shrug"`)
+  wheel), an optional `pose`: a gesture (`wave`, `point`,
+  `shrug`, `point-self`, `double-point`) or a name the character's pack ships
 - `Line` — a speaker (a character id, or `"caption"`), a `BalloonKind`
   (`"speech" | "thought" | "caption"`), and text
 - `CameraPreset` — one of `"reaction" | "establishing" | "wide" | "close-up" |

@@ -6,7 +6,7 @@
       "camera": "medium",
       "bodies": [
         {
-          "character": "kevin",
+          "character": "dan",
           "emotion": {
             "angle": 0,
             "intensity": 0.5
@@ -16,7 +16,7 @@
       ],
       "speakers": [
         {
-          "speaker": "kevin",
+          "speaker": "dan",
           "balloon": "speech",
           "text": "\"pose\": \"wave\""
         }
@@ -27,7 +27,7 @@
       "camera": "medium",
       "bodies": [
         {
-          "character": "kevin",
+          "character": "dan",
           "emotion": {
             "angle": 0,
             "intensity": 0.5
@@ -37,7 +37,7 @@
       ],
       "speakers": [
         {
-          "speaker": "kevin",
+          "speaker": "dan",
           "balloon": "speech",
           "text": "\"pose\": \"point\""
         }
@@ -48,7 +48,7 @@
       "camera": "medium",
       "bodies": [
         {
-          "character": "kevin",
+          "character": "dan",
           "emotion": {
             "angle": 0,
             "intensity": 0.5
@@ -58,7 +58,7 @@
       ],
       "speakers": [
         {
-          "speaker": "kevin",
+          "speaker": "dan",
           "balloon": "speech",
           "text": "\"pose\": \"shrug\""
         }

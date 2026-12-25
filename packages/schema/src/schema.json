@@ -35,7 +35,7 @@
       "properties": {
         "character": { "type": "string", "minLength": 1 },
         "emotion": { "$ref": "#/definitions/Emotion" },
-        "pose": { "enum": ["wave", "point", "shrug"] },
+        "pose": { "type": "string", "minLength": 1 },
         "requested": { "type": "boolean" }
       }
     },

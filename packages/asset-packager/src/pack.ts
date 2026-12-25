@@ -11,7 +11,8 @@
  * convention — a face joins at the bottom-centre of its drawing (the chin), a
  * torso at the top-centre of its (the neck line). The join point is derived
  * **once per character, from its NEUTRAL pose**, and reused for every other
- * pose in canvas space. That is why the spec asks for the head and body to
+ * pose in canvas space, unless a pose declares its own neck (`poses` in
+ * `source.json`) or, for a named pose, marks it. That is why the spec asks for the head and body to
  * stay put across poses: a raised arm moves a torso's alpha box, but must not
  * move its neck.
  *
@@ -27,7 +28,7 @@ import type { PackedAvatar, PackedPart } from "@toonstrip/core";
 import { alphaBox, createCanvas, toCanvas, type Box } from "./image.js";
 import { scaleContent } from "./grid.js";
 import type { MeasuredPart } from "./measure.js";
-import type { SourceCharacter } from "./source.js";
+import { poseKey, type PoseDecl, type SourceCharacter } from "./source.js";
 import { NO_SHIFT } from "./register.js";
 import { angleFor, type AssetImageSpec, type PartKind } from "./spec.js";
 
@@ -93,12 +94,12 @@ interface Placed {
   rect: Box;
 }
 
-/** Shelf packer: tallest first, wrapped at {@link SHEET_WIDTH}. */
+/** Shelf packer: tallest first, named poses below the rest, wrapped at {@link SHEET_WIDTH}. */
 function shelfPack(parts: MeasuredPart[]): { placed: Placed[]; width: number; height: number } {
   const boxed = parts
     .filter((p): p is MeasuredPart & { box: Box } => p.box !== null)
     .map((p) => ({ measured: p, box: p.box }))
-    .sort((a, b) => b.box.height - a.box.height || b.box.width - a.box.width);
+    .sort((a, b) => Number(!!a.measured.part.pose) - Number(!!b.measured.part.pose) || b.box.height - a.box.height || b.box.width - a.box.width);
 
   const width = Math.max(SHEET_WIDTH, ...boxed.map((b) => b.box.width), 1);
   const placed: Placed[] = [];
@@ -123,7 +124,7 @@ function packedPart(
   index: number,
   join: JoinPoint,
   extraCy: number,
-  spec: AssetImageSpec,
+  decl: PoseDecl = {},
 ): PackedPart {
   const { measured, box, rect } = placed;
   // A sheet cell carries its registration against the character's NEUTRAL
@@ -135,9 +136,14 @@ function packedPart(
   // and the trimmed box are in cell-size (`spec.cell`) pixels, so the shift
   // has to be rescaled the same way the raster was.
   const align = measured.part.align ?? NO_SHIFT;
-  const scale = spec.cell / measured.native.width;
-  const cx = Math.round(join.x + align.dx * scale - box.x);
-  const cy = Math.round(join.y + align.dy * scale - box.y + extraCy);
+  const scale = measured.raster.width / measured.native.width;
+  const { pose } = measured.part;
+  const own = decl.neck
+    ? { x: decl.neck.x * scale, y: decl.neck.y * scale }
+    : pose ? measured.marker : null;
+  const neck = own ?? { x: join.x + align.dx * scale, y: join.y + align.dy * scale };
+  const cx = Math.round(neck.x - box.x);
+  const cy = Math.round(neck.y - box.y + extraCy);
   return {
     kind: measured.part.kind,
     index,
@@ -153,6 +159,9 @@ function packedPart(
     x: cx,
     figure: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
     aura: null,
+    ...(pose ? { pose } : {}),
+    ...(decl.headTilt ? { headTilt: (decl.headTilt * Math.PI) / 180 } : {}),
+    ...(decl.lift ? { lift: Math.round(decl.lift * scale) } : {}),
   };
 }
 
@@ -213,7 +222,7 @@ export async function packCharacter(
     return placed
       .filter((p) => p.measured.part.kind === kind)
       .sort((a, b) => character.parts.indexOf(a.measured.part) - character.parts.indexOf(b.measured.part))
-      .map((p, i) => packedPart(p, i, join, kind === "torso" ? overlap : 0, spec));
+      .map((p, i) => packedPart(p, i, join, kind === "torso" ? overlap : 0, character.poses?.[poseKey(p.measured.part) ?? ""]));
   };
 
   const avatar: PackedAvatar = {

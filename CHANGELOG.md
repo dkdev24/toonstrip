@@ -6,6 +6,29 @@ shipped. Written for users; the engineering history behind each entry is in `WOR
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.17.0 — unreleased
+
+**Packages:** `@toonstrip/schema` 0.2.0, `@toonstrip/core` 0.2.0, `@toonstrip/element` 0.1.13,
+`@toonstrip/astro` 0.1.15, `@toonstrip/react` 0.1.5, `@toonstrip/vue` 0.1.4, `@toonstrip/cli` 0.2.5,
+`@toonstrip/asset-packager` 0.5.0, `@toonstrip/pack-example` 0.3.0.
+
+### Added
+
+- A pack can ship poses under its own names, and `pose` in a document takes any of them. Each pose
+  can place its own neck, tilt the head and leave the ground.
+- `@toonstrip/pack-example`: `walk`, `run`, `jump`, `sit`, `think`, `cheer`, `high-five`, `punch`,
+  `hurt` and `fallen` for all three characters.
+- `point-self` and `double-point` gestures. Every Comic Chat character already had a `point-self`
+  drawing that no document could ask for.
+- `@toonstrip/asset-packager`: `torso-run.png` becomes the pose `run`, `poses` in `source.json`
+  describes it, and `--preview` shows every named pose.
+
+### Changed
+
+- `pose` is no longer limited to a fixed list, so a misspelled one now passes validation. The
+  character's usual torso is drawn, and the browser console or `toonstrip render` names the pose
+  that is missing. Existing documents and packs render as before.
+
 ## 0.16.1 — 2026-12-25
 
 **Packages:** `@toonstrip/element` 0.1.12, `@toonstrip/astro` 0.1.14, `@toonstrip/react` 0.1.4,

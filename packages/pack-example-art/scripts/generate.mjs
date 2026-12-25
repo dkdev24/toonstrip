@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { buildPack } from "@toonstrip/asset-packager";
 import { BACKDROPS } from "../art/backdrops.mjs";
 import { EXPRESSIONS } from "../art/kit.mjs";
-import { CAST, frame, partCanvas, raster, svg } from "../art/render.mjs";
+import { CAST, frame, partCanvas, poseCanvas, poseDecl, raster, svg } from "../art/render.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const source = join(root, "build/source");
@@ -25,6 +25,7 @@ for (const character of CAST) {
   for (const [kind, names] of [["face", FACES], ["torso", character.poses]]) {
     for (const name of names) await writeFile(join(dir, `${kind}-${name}.png`), await (await partCanvas(character, kind, name)).encode("png"));
   }
+  for (const pose of Object.keys(character.named)) await writeFile(join(dir, `torso-${pose}.png`), await (await poseCanvas(character, pose)).encode("png"));
 }
 await mkdir(join(source, "backdrops"), { recursive: true });
 for (const [id, draw] of Object.entries(BACKDROPS)) {
@@ -41,6 +42,7 @@ await writeFile(join(source, "source.json"), JSON.stringify({
   characters: CAST.map((c) => ({
     id: c.id, name: c.name, type: "COMPLEX", torsoFirst: true,
     anchors: { face: frame(c, "face").join, torso: frame(c, "torso").join },
+    poses: Object.fromEntries(Object.entries(c.named).map(([name, pose]) => [name, poseDecl(c, pose)])),
   })),
   backdrops: Object.keys(BACKDROPS).map((id) => ({ id })),
 }, null, 2));

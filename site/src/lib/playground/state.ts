@@ -32,6 +32,7 @@ export interface RosterCharacter {
   sheetWidth: number;
   sheetHeight: number;
   thumb: { x: number; y: number; width: number; height: number };
+  poses: string[];
 }
 
 export interface RosterBackdrop {

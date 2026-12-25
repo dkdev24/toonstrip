@@ -98,9 +98,14 @@ export async function measurePack(source: SourcePack): Promise<{ measured: Measu
 
   for (const character of source.characters) {
     const measured: MeasuredPart[] = [];
+    // `comparePartOrder` puts named poses last, so NEUTRAL is already measured.
+    const referenceEdge = () => {
+      const neutral = measured.find((m) => m.part.kind === "torso" && m.part.emotion === "NEUTRAL");
+      return neutral && !neutral.part.image ? neutral.native.width : undefined;
+    };
     for (const part of character.parts) {
       try {
-        measured.push(await measurePart(part, source.spec));
+        measured.push(await measurePart(part, source.spec, part.pose ? referenceEdge() : undefined));
       } catch (err) {
         readErrors.push({
           level: "error",

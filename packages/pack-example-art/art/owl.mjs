@@ -6,12 +6,12 @@
 import { C, O, EXPRESSIONS, at, brow, blush, drop, eye, hand, limb, spin } from "./kit.mjs";
 
 const NECK = [6, -228];
-const REST_NEAR = `<path d="M-108 -226 Q-158 -146 -118 -66 Q-84 -116 -84 -208Z" fill="${C.owlD}" ${O()}/>`;
-const REST_FAR = `<path d="M116 -226 Q160 -146 124 -66 Q96 -116 96 -208Z" fill="${C.owlD}" ${O()}/>`;
-const wing = (d, kind, deg) => {
+export const REST_NEAR = `<path d="M-108 -226 Q-158 -146 -118 -66 Q-84 -116 -84 -208Z" fill="${C.owlD}" ${O()}/>`;
+export const REST_FAR = `<path d="M116 -226 Q160 -146 124 -66 Q96 -116 96 -208Z" fill="${C.owlD}" ${O()}/>`;
+export const wing = (d, kind, deg, r = 20) => {
   const [, x, y] = d.match(/(-?[\d.]+) (-?[\d.]+)$/);
-  const tip = hand(kind, x, y, deg, C.owlD, 20);
-  return tip + limb(d, C.owlD, 42) + tip.replace(/<circle r="20"[^>]*>/, `<circle r="20" fill="${C.owlD}"/>`);
+  const tip = hand(kind, x, y, deg, C.owlD, r);
+  return tip + limb(d, C.owlD, 42) + tip.replace(new RegExp(`<circle r="${r}"[^>]*>`), `<circle r="${r}" fill="${C.owlD}"/>`);
 };
 
 const WINGS = {
@@ -25,6 +25,12 @@ const WINGS = {
 };
 
 const SCALLOPS = [[-34, -170], [0, -170], [34, -170], [-50, -132], [-17, -132], [17, -132], [50, -132], [-34, -94], [0, -94], [34, -94], [-17, -64], [17, -64]];
+
+/** Everything but the feet and wings. */
+export const TRUNK = `<path d="M4 -296 C72 -296 124 -262 128 -190 C130 -84 94 -26 4 -26 C-86 -26 -122 -84 -120 -190 C-116 -262 -64 -296 4 -296Z" fill="${C.owl}" ${O()}/>
+      <path d="M16 -246 C70 -246 92 -170 90 -124 C88 -68 62 -42 14 -42 C-34 -42 -62 -68 -64 -124 C-66 -170 -38 -246 16 -246Z" fill="${C.face}"/>
+      ${SCALLOPS.map(([x, y]) => `<path d="M${x + 4} ${y} q10 13 20 0" fill="none" stroke="${C.owlD}" stroke-width="4" stroke-linecap="round"/>`).join("")}
+      ${at(74, -176, `<circle r="25" fill="${C.brass}" ${O(5)}/><path d="M-15 1 Q-13 -14 0 -14 Q13 -14 15 1 Q7 -4 0 1 Q-7 -4 -15 1Z" fill="${C.ink}"/><path d="M0 0 V13" fill="none" ${O(4)}/>`)}`;
 
 /** The beak opens downwards; the upper half never moves, so the face keeps its place. */
 const BEAK = { smile: 0, smirk: 0, flat: 0, frown: 0, wobble: 7, grin: 10, grit: 5, yell: 17, laugh: 15 };
@@ -57,10 +63,7 @@ export const owl = {
     const w = WINGS[pose];
     return `<path d="M-34 -30 L-64 0 M-34 -30 L-34 6 M-34 -30 L-6 0 M48 -30 L20 0 M48 -30 L50 6 M48 -30 L80 0" ${O(12)}/>
       ${w.far}
-      <path d="M4 -296 C72 -296 124 -262 128 -190 C130 -84 94 -26 4 -26 C-86 -26 -122 -84 -120 -190 C-116 -262 -64 -296 4 -296Z" fill="${C.owl}" ${O()}/>
-      <path d="M16 -246 C70 -246 92 -170 90 -124 C88 -68 62 -42 14 -42 C-34 -42 -62 -68 -64 -124 C-66 -170 -38 -246 16 -246Z" fill="${C.face}"/>
-      ${SCALLOPS.map(([x, y]) => `<path d="M${x + 4} ${y} q10 13 20 0" fill="none" stroke="${C.owlD}" stroke-width="4" stroke-linecap="round"/>`).join("")}
-      ${at(74, -176, `<circle r="25" fill="${C.brass}" ${O(5)}/><path d="M-15 1 Q-13 -14 0 -14 Q13 -14 15 1 Q7 -4 0 1 Q-7 -4 -15 1Z" fill="${C.ink}"/><path d="M0 0 V13" fill="none" ${O(4)}/>`)}
+      ${TRUNK}
       ${w.near}`;
   },
 };

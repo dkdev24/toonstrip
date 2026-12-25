@@ -154,6 +154,9 @@ wins**. That is the intended workflow when one cell comes out badly:
 3. Drop it in as `characters/<id>/face-LAUGH.png` and rebuild. No edit to
    `source.json` needed.
 
+Named poses (`torso-run.png`) are always files of their own. A cell is rescaled
+to the width of the NEUTRAL one, which would shrink a running figure.
+
 The same applies to backdrops: a `backdrops/<id>.png` file overrides the sheet
 cell that claimed that id.
 
