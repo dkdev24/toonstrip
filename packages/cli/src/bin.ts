@@ -5,7 +5,7 @@ import { renderDocument } from "./render.js";
 
 function usage(): never {
   console.error(`Usage:
-  toonstrip pack validate <dir>
+  toonstrip pack validate <dir> [--strict]
   toonstrip render <doc.json> --out <strip.png> [--width 1200] [--scale 2]
                    [--pack <dir>]... [--font <file.ttf>]... [--transparent] [--background #ffffff]`);
   process.exit(1);
@@ -28,6 +28,11 @@ const [command, subcommand, arg] = argv;
 if (command === "pack" && subcommand === "validate") {
   if (!arg) usage();
   validatePack(arg).then((result) => {
+    for (const warning of result.warnings) console.warn(`warning: ${warning}`);
+    if (result.ok && argv.includes("--strict") && result.warnings.length > 0) {
+      console.error(`FAIL: ${arg} has warnings (--strict)`);
+      process.exit(1);
+    }
     if (result.ok) {
       console.log(`OK: ${arg} is a valid pack`);
       process.exit(0);

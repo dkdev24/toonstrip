@@ -4,16 +4,18 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
-## 0.18.1: smaller example art, parallel pack loading
+## 0.18.1: compressed packs, WebP, parallel pack loading
 
 **Date:** 2026-12-25 (not published yet)
 
 ### Changes
 
-- `pack-example-art` runs its packed PNGs through `sharp` (libimagequant, 256 colours, quality 90, no dither): 2.79 MB to 0.67 MB for ten images. The art is flat colour, so the lowest PSNR is 47 dB. `sharp` is a dev dependency of this private package only; it was already in the lockfile through Astro.
-- Kept PNG. Lossless WebP of the same pixels is about 20% smaller, but would rename every file in the pack. Lossy WebP came out larger than palette PNG.
+- `asset-packager/src/encode.ts`: `build` tries a 256-colour palette (`sharp`, quality 90, no dither) and keeps it if PSNR over drawn pixels is at least 46 dB, else writes full colour. `pack-example` goes from 2.79 MB to 0.67 MB; its worst image is 47 dB. The Odyssey composites mostly fall below the line, which is the point: painted art would band.
+- `sharp` is now a runtime dependency of `asset-packager` (a build tool; nothing the browser loads). `@napi-rs/canvas` cannot write palette PNGs.
+- WebP already worked in the browser, `render` and `validate`, since nothing there reads the extension. Only the packager was PNG-only. WebP output is lossless from the palette for flat art and quality 90 for painted art (`odyssey-poc/figures.png`: 5.8 MB to 0.6 MB).
+- `pack-example` stays PNG: WebP would save about 20% more but rename every file.
+- `pack validate` size limits (400 KB sheet, 200 KB backdrop) are warnings, so existing packs keep passing; `--strict` fails. Both shipped packs are tested to have none.
 - `load-pack.ts` loaded manifest, sheet and backdrop files strictly in sequence. It now requests them together once `pack.json` has arrived. With both changes, the pack files on the emotions-and-poses docs page finish in 1.3 s instead of 3.6 s (Chromium, 10 Mbps, 100 ms latency).
-- Not done in `asset-packager`: 256 colours would band painted art, so other packs keep full-colour PNGs.
 
 ### Also
 

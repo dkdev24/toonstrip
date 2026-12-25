@@ -86,7 +86,7 @@ A good first pack: the nine faces above, plus `torso-NEUTRAL`, `torso-WAVE`,
 - **At least 256×256.** 1024×1024 is the recommended size — it is what most
   image models emit natively, and the packager downscales to the spec's `cell`
   (256 by default) on the way in.
-- **PNG with a real alpha channel, background fully erased.** An opaque
+- **PNG or WebP with a real alpha channel, background fully erased.** An opaque
   background — white, a colour, a checkerboard drawn as pixels — is an error,
   not something the packager can strip.
 - **Hard edges.** Flat colour and clean line art. A soft, glowing or blurred
@@ -235,6 +235,20 @@ describes single torso files by the name between `torso-` and `.png`:
 in degrees clockwise. `reach` is the fist or palm that lands on a document's
 `target`; `receive` is where another character's reach lands, the near side of
 the face by default. All but `neck` are for named poses only.
+
+### Output images
+
+`build` compresses what it writes, so nothing needs optimising by hand. Flat art
+is saved with a 256-colour palette, about a quarter of the size. The packager
+measures the result against the original, and keeps full colour when a palette
+would show, as it does on painted art.
+
+Set `"format": "webp"` in `source.json`, or pass `--format webp`, to write WebP
+instead of PNG. It is lossless for flat art, and quality 90 for painted art,
+where it saves the most. Input drawings may be PNG or WebP either way.
+
+`toonstrip pack validate` warns about a sheet over 400 KB or a backdrop over
+200 KB. Add `--strict` to make that fail, for example in CI.
 
 ## 7. Errors vs warnings
 

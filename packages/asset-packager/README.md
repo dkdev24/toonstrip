@@ -105,6 +105,14 @@ A wrong join still produces a *valid* pack, which is what `--preview` is for:
 it composites each character's NEUTRAL pair and crosses the join, so a floating
 or buried head is visible at a glance.
 
+## Image size and format
+
+`build` compresses the images it writes: flat art gets a 256-colour palette,
+about a quarter of the size, and painted art stays in full colour because a
+palette would show. Pass `--format webp`, or set `"format": "webp"` in
+`source.json`, for WebP output; painted art gains the most. Input may be PNG or
+WebP.
+
 ## API
 
 ```ts

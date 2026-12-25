@@ -9,11 +9,14 @@
  *       backdrops/<id>.png
  *       NOTICE
  *       README.md
+ *
+ * Images are `.webp` instead when that format is asked for.
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { analyze, type Analysis } from "./analyze.js";
+import { encodeImage, IMAGE_FORMATS, type ImageFormat } from "./encode.js";
 import { packCharacter, type PackedCharacter } from "./pack.js";
 import { renderJoinPreview } from "./preview.js";
 import { toCanvas } from "./image.js";
@@ -27,6 +30,8 @@ export interface BuildOptions {
   out: string;
   /** Write a join-preview PNG here. */
   preview?: string;
+  /** Image format to write. Defaults to `source.json`'s `format`, then `png`. */
+  format?: ImageFormat;
   /** Build even when validation reported errors. Off by default. */
   force?: boolean;
 }
@@ -51,6 +56,10 @@ function write(out: string, relative: string, data: string | Buffer, files: stri
 export async function buildPack(options: BuildOptions): Promise<BuildResult> {
   const analysis = await analyze(options.source);
   const { report, source, measured } = analysis;
+  const format = options.format ?? source.json.format ?? "png";
+  if (!IMAGE_FORMATS.includes(format)) {
+    throw new Error(`unknown image format "${format}" (use ${IMAGE_FORMATS.join(" or ")})`);
+  }
   if (!report.ok && !options.force) {
     return {
       ok: false,
@@ -68,8 +77,10 @@ export async function buildPack(options: BuildOptions): Promise<BuildResult> {
     const parts = measured.parts.get(character.id) ?? [];
     if (parts.length === 0) continue;
     const result = await packCharacter(character, parts, source.spec);
+    result.avatar.sheet = `sheet.${format}`;
+    result.sheet = await encodeImage(result.sheet, format);
     packed.push(result);
-    write(options.out, `characters/${character.id}/sheet.png`, result.sheet, files);
+    write(options.out, `characters/${character.id}/sheet.${format}`, result.sheet, files);
     write(
       options.out,
       `characters/${character.id}/${character.id}.json`,
@@ -80,8 +91,8 @@ export async function buildPack(options: BuildOptions): Promise<BuildResult> {
 
   const backdrops: { id: string; file: string; width: number; height: number }[] = [];
   for (const item of measured.backdrops) {
-    const relative = `backdrops/${item.backdrop.id}.png`;
-    write(options.out, relative, await toCanvas(item.raster).encode("png"), files);
+    const relative = `backdrops/${item.backdrop.id}.${format}`;
+    write(options.out, relative, await encodeImage(await toCanvas(item.raster).encode("png"), format), files);
     backdrops.push({
       id: item.backdrop.id,
       file: relative,
@@ -99,7 +110,7 @@ export async function buildPack(options: BuildOptions): Promise<BuildResult> {
       id: p.id,
       name: p.avatar.name,
       manifest: `characters/${p.id}/${p.id}.json`,
-      sheet: `characters/${p.id}/sheet.png`,
+      sheet: `characters/${p.id}/sheet.${format}`,
     })),
     backdrops,
   };

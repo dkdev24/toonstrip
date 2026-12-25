@@ -17,7 +17,7 @@
 import { existsSync } from "node:fs";
 import { comparePartOrder } from "./spec.js";
 import { measureBackdrop, measurePart, type MeasuredBackdrop, type MeasuredPart } from "./measure.js";
-import { readSource, type SourcePack } from "./source.js";
+import { readSource, stem, type SourcePack } from "./source.js";
 import { sliceBackdropSheet, sliceCharacterSheet } from "./sheet.js";
 import { validateMeasured, type MeasuredPack, type ValidationReport } from "./validate.js";
 import type { Diagnostic } from "./diagnostic.js";
@@ -68,8 +68,8 @@ export async function expandSheets(source: SourcePack): Promise<Diagnostic[]> {
     diagnostics.push(...sliceDiagnostics);
     if (result) {
       // Per-pose files override the cell of the same name.
-      const own = new Set(character.parts.map((p) => p.file));
-      character.parts.push(...result.parts.filter((p) => !own.has(p.file)));
+      const own = new Set(character.parts.map((p) => stem(p.file)));
+      character.parts.push(...result.parts.filter((p) => !own.has(stem(p.file))));
       character.parts.sort(comparePartOrder);
     }
   }

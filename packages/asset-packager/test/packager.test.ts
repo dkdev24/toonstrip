@@ -16,6 +16,7 @@ import { validatePack } from "@toonstrip/cli";
 import { NAMED_POSE_ANGLE } from "@toonstrip/core";
 import { analyze } from "../src/analyze.js";
 import { buildPack } from "../src/build.js";
+import { encodeImage } from "../src/encode.js";
 import { packCharacter } from "../src/pack.js";
 import { parsePartName } from "../src/spec.js";
 
@@ -332,5 +333,63 @@ describe("named poses", () => {
       { characters: [{ id: "a", poses: { rnu: { lift: 1 }, run: { neck: { x: 900, y: 0 } } } }] },
     ));
     expect(report.errors.map((e) => e.message).join()).toMatch(/no torso-rnu.png.*outside its 512x512/);
+  });
+});
+
+describe("image size and format", () => {
+  /** A PNG whose header says it carries a palette. */
+  const hasPalette = (png: Buffer) => png[25] === 3;
+
+  /** Soft colour everywhere, as painted art has: 256 colours would band. */
+  function painted(edge = 256): Buffer {
+    const canvas = createCanvas(edge, edge);
+    const ctx = canvas.getContext("2d");
+    const image = ctx.createImageData(edge, edge);
+    for (let i = 0; i < edge * edge; i++) {
+      const x = i % edge;
+      const y = Math.floor(i / edge);
+      image.data.set([x, y, (Math.sin(x / 9) * Math.cos(y / 7) + 1) * 127, 255], i * 4);
+    }
+    ctx.putImageData(image, 0, 0);
+    return canvas.toBuffer("image/png");
+  }
+
+  it("gives flat art a palette and leaves painted art in full colour", async () => {
+    expect(hasPalette(await encodeImage(blob(), "png"))).toBe(true);
+    expect(hasPalette(await encodeImage(painted(), "png"))).toBe(false);
+    expect((await encodeImage(painted(), "webp")).length).toBeLessThan((await encodeImage(painted(), "png")).length / 2);
+  });
+
+  it("builds a WebP pack the CLI validator accepts", async () => {
+    const out = tmp();
+    const result = await buildPack({ source: FIXTURE, out, format: "webp", preview: join(out, "joins.png") });
+    expect(result.files).toContain("characters/nib/sheet.webp");
+    expect(result.files).toContain("backdrops/yard.webp");
+    expect(readFileSync(join(out, "characters/nib/sheet.webp")).toString("latin1", 8, 12)).toBe("WEBP");
+    expect(JSON.parse(readFileSync(join(out, "characters/nib/nib.json"), "utf8")).sheet).toBe("sheet.webp");
+    expect(await validatePack(out)).toEqual({ ok: true, errors: [], warnings: [] });
+  });
+
+  it("reads the format from source.json and rejects one it cannot write", async () => {
+    const files = { "characters/a/face-NEUTRAL.png": blob(), "characters/a/torso-NEUTRAL.png": blob() };
+    const result = await buildPack({ source: sourceDir(files, { format: "webp" }), out: tmp(), force: true });
+    expect(result.files).toContain("characters/a/sheet.webp");
+    await expect(buildPack({ source: sourceDir(files, { format: "gif" }), out: tmp(), force: true })).rejects.toThrow(/gif/);
+  });
+
+  it("accepts WebP drawings, but not the same drawing in both formats", async () => {
+    const webp = await encodeImage(blob(), "webp");
+    const files = {
+      "characters/a/face-NEUTRAL.webp": webp, "characters/a/torso-NEUTRAL.png": blob(),
+      "characters/a/torso-run.webp": webp, "backdrops/hall.webp": await encodeImage(painted(512), "webp"),
+    };
+    const { source, report } = await analyze(sourceDir(files, { characters: [{ id: "a", poses: { run: { lift: 4 } } }] }));
+    expect(source.characters[0]!.parts).toHaveLength(3);
+    expect(source.backdrops).toMatchObject([{ id: "hall", file: "backdrops/hall.webp" }]);
+    expect(messages(report.errors)).toBe("");
+
+    const both = await analyze(sourceDir({ ...files, "characters/a/torso-run.png": blob(), "backdrops/hall.png": painted(512) }));
+    expect(messages(both.report.errors)).toMatch(/torso-run exists as both/);
+    expect(messages(both.report.errors)).toMatch(/"hall" appears more than once/);
   });
 });
