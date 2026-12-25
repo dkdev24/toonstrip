@@ -4,9 +4,9 @@ Cross-session context memory. Update this file at the end of every session.
 
 ## Current Version
 
-**0.16.0** (repo; npm: schema 0.1.3, core 0.1.9, element 0.1.11, astro 0.1.13, pack-comic-chat 0.1.1,
-pack-example 0.2.0, asset-packager 0.4.0, cli 0.2.4, react 0.1.3,
-vue 0.1.2, next 0.1.2)
+**0.16.1** (repo; npm: schema 0.1.3, core 0.1.9, element 0.1.12, astro 0.1.14, pack-comic-chat 0.1.1,
+pack-example 0.2.0, asset-packager 0.4.0, cli 0.2.4, react 0.1.4,
+vue 0.1.3, next 0.1.2)
 Toolchain: Node 24 (`.nvmrc` 24.22.1) since 0.15.9; first git tag + GitHub release.
 
 ## Project Status
@@ -23,14 +23,12 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 
 ## Next Actions
 
-1. **Release `@toonstrip/element`** (and the wrappers that pin it): pack files are now versioned
-   in their URLs, so a pack update is never drawn from an old browser cache. Live on the site only.
-2. **M16 S0 is GO, confirmed at 4K** (MediaPipe, 9/9, 4.3% neck spread vs ±14%; heads
+1. **M16 S0 is GO, confirmed at 4K** (MediaPipe, 9/9, 4.3% neck spread vs ±14%; heads
    0.7x of `spec.cell` 256). Next: start **S1** (`anchor-guide --measure`). S3's cut must
    be region-based — a scanline amputates a raised hand on face swap (`odyssey-poc/crossmix.png`). Details in `NOTES.md`.
-3. Optional: try a realistic figure (Odysseus) drawn from code, the way `packages/pack-example-art`
+2. Optional: try a realistic figure (Odysseus) drawn from code, the way `packages/pack-example-art`
    draws `pack-example` (189/189 joins; simple cartoon shapes only so far).
-4. `.zip`-pack loader / per-pose anchor overrides (unstarted); Odysseus `torso-NEUTRAL`
+3. `.zip`-pack loader / per-pose anchor overrides (unstarted); Odysseus `torso-NEUTRAL`
    touch-up; KO copy + axe/Lighthouse on `/ko/` (§13.6).
 
 ## Open Issues
