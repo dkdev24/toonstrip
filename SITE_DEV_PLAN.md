@@ -58,7 +58,7 @@ Verified against the repo on 2026-09-02:
   (`speech`/`thought`/`caption`), `text`. The emotion wheel has 8 named angles
   (`HAPPY`…`LAUGH`, `packages/core/src/emotion.ts`) plus `NEUTRAL` at intensity 0.
 - Two packs to showcase: `comic-chat` (15 characters, 3 backdrops, ~1.9 MB of PNG) and
-  `example` (1 character `pip`, 1 backdrop `meadow`). The element fetches only the
+  `example` (3 characters, 7 backdrops, ~1.7 MB of PNG). The element fetches only the
   characters a document references, so pack weight is not a page-weight problem.
 - `examples/astro-blog` is the existing integration test (Astro 7.x, `devToolbar`
   disabled, Playwright `client:visible` verification). It stays a minimal example.
@@ -155,7 +155,7 @@ lists what each section must *do*.
    or interview transcript; CMS-driven strips (the JSON can come from anywhere). The
    last card carries the "produce the data however you like, including with an LLM you
    call yourself" message as text, with no demo.
-5. **Bring your own characters.** The `example` pack's `pip` next to the Comic Chat
+5. **Bring your own characters.** The `example` pack's cast (`pip`, `dori`, `station-cat`) next to the Comic Chat
    roster, linking to the packs doc. Puts the pack contract on the landing page so
    early contributors find it.
 6. **Why not an image?** A short comparison (pre-rendered PNG, SVG export, toonstrip)

@@ -1,0 +1,21 @@
+{
+  "name": "@toonstrip/pack-example-art",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Draws @toonstrip/pack-example's characters and backdrops from code. Not published.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "preview": "node scripts/preview.mjs",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^0.1.100",
+    "@toonstrip/asset-packager": "workspace:*",
+    "@toonstrip/cli": "workspace:*",
+    "@toonstrip/core": "workspace:*",
+    "@toonstrip/schema": "workspace:*",
+    "vitest": "^4.1.12"
+  }
+}

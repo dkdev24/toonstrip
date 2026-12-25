@@ -1,11 +1,11 @@
 # @toonstrip/pack-example
 
-A second, small, wholly original toonstrip asset pack: one character
-("Pip", simple procedurally-drawn shapes — not AI-generated) with a
-NEUTRAL/HAPPY face pair and NEUTRAL/WAVE/SHRUG torsos, plus one original
-backdrop ("meadow"). Exists to prove the toonstrip pack contract isn't
-secretly coupled to `@toonstrip/pack-comic-chat`'s decoded-Comic-Chat
-origin, and to serve as a minimal starting point for building your own pack.
+A small, wholly original toonstrip asset pack, drawn entirely from code (no
+image model): Pip the frog (`pip`), Dori the owl (`dori`) and the station cat
+(`station-cat`), each with nine faces and seven torsos, plus seven backdrops:
+`meadow`, `ticket-office`, `umbrella-wall`, `station-night`, `platform-bench`,
+`office-window` and `plain-wall`. It also proves the toonstrip pack contract
+isn't coupled to `@toonstrip/pack-comic-chat`'s decoded-Comic-Chat origin.
 Zero runtime dependencies.
 
 Part of [toonstrip](https://github.com/dkdev24/toonstrip), a
@@ -41,11 +41,19 @@ npx @toonstrip/cli pack validate node_modules/@toonstrip/pack-example
 
 ## Building your own pack
 
-This package's `scripts/generate.mjs` is a worked, self-contained example of
-building a pack's art and manifests from scratch. See
+The drawing code is in
+[`packages/pack-example-art`](https://github.com/dkdev24/toonstrip/tree/main/packages/pack-example-art):
+each pose is a small SVG function, and `@toonstrip/asset-packager` turns the
+results into sheets and manifests. See
 [`docs/packs.md`](https://github.com/dkdev24/toonstrip/blob/main/docs/packs.md)
 in the repo for the full contract and a step-by-step "add a character"
 walkthrough.
+
+## Upgrading from 0.1
+
+`pip` and `meadow` keep their ids, so existing documents still render, with the
+new art. `dori` and `station-cat` are new ids: if another pack you register
+already uses one of them, loading fails with a duplicate-id error.
 
 ## License
 

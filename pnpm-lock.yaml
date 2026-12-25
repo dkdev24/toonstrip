@@ -284,15 +284,33 @@ importers:
 
   packages/pack-example:
     devDependencies:
-      '@napi-rs/canvas':
-        specifier: ^0.1.100
-        version: 0.1.100
       '@types/node':
         specifier: ^24.19.2
         version: 24.19.2
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@24.19.2)(jsdom@25.0.1)(vite@8.3.7(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/pack-example-art:
+    devDependencies:
+      '@napi-rs/canvas':
+        specifier: ^0.1.100
+        version: 0.1.100
+      '@toonstrip/asset-packager':
+        specifier: workspace:*
+        version: link:../asset-packager
+      '@toonstrip/cli':
+        specifier: workspace:*
+        version: link:../cli
+      '@toonstrip/core':
+        specifier: workspace:*
+        version: link:../core
+      '@toonstrip/schema':
+        specifier: workspace:*
+        version: link:../schema
       vitest:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@24.19.2)(jsdom@25.0.1)(vite@8.3.7(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))

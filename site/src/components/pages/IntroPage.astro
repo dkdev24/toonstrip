@@ -249,8 +249,8 @@ const faqs: { q: string; a: string }[] = ko
       <h2>{ko ? "원하는 캐릭터를 직접 가져오세요." : "Bring your own characters."}</h2>
       <p>
         {ko
-          ? "기본 팩은 MIT 라이선스로 재배포되는 원작 Microsoft Comic Chat 캐릭터 구성입니다. 두 번째 팩은 캐릭터 하나와 배경 하나로만 이루어져 있는데, 팩 규격이 기본 아트에 묶여 있지 않다는 것을 보여주는 가장 작은 예시입니다."
-          : "The default pack is the original Microsoft Comic Chat roster, redistributed under MIT. The second pack is one original character and one backdrop: the smallest proof that the pack contract is not tied to the default art."}
+          ? "기본 팩은 MIT 라이선스로 재배포되는 원작 Microsoft Comic Chat 캐릭터 구성입니다. 두 번째 팩은 이 프로젝트에서 새로 만든 팩으로, 개구리와 부엉이, 고양이, 그리고 배경 일곱 개가 들어 있습니다. 전부 코드로 그렸으며, 팩 규격이 기본 아트에 묶여 있지 않다는 것을 보여줍니다."
+          : "The default pack is the original Microsoft Comic Chat roster, redistributed under MIT. The second pack is original: a frog, an owl, a cat, and seven backdrops, all drawn from code. It shows that the pack contract is not tied to the default art."}
       </p>
     </div>
     <div class="roster">
@@ -259,7 +259,7 @@ const faqs: { q: string; a: string }[] = ko
         <div class="roster__grid">{comicChat.map((c) => <Sprite entry={c} />)}</div>
       </div>
       <div class="roster__pack">
-        <p class="caption">example · {example.length}{ko ? "명" : " character"} · 1{ko ? "개 배경" : " backdrop"}</p>
+        <p class="caption">example · {example.length}{ko ? "명" : " characters"} · {roster.backdrops.filter((b) => b.pack === "example").length}{ko ? "개 배경" : " backdrops"}</p>
         <div class="roster__grid">{example.map((c) => <Sprite entry={c} />)}</div>
         <p style="margin-top: var(--space-16)"><a class="button button--secondary" href={getLocalizedPath("/docs/asset-packs/", lang)}>{ko ? "캐릭터 추가하는 법" : "How to add a character"}</a></p>
       </div>

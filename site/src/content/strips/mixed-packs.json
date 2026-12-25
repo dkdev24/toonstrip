@@ -2,7 +2,7 @@
   "version": 1,
   "panels": [
     {
-      "backdrop": "meadow",
+      "backdrop": "ticket-office",
       "camera": "medium",
       "bodies": [
         {
