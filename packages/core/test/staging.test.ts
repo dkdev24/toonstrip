@@ -58,6 +58,22 @@ describe("contact", () => {
     expect(placed[0]!.x + 45).toBeCloseTo(placed[1]!.x + 5);
   });
 
+  it("keeps every contact when they share a figure", () => {
+    const punch = (id: string, target: string) => body(id, { pose: "punch", target });
+    for (const bodies of [[punch("a", "b"), punch("b", "c"), body("c")], [punch("a", "b"), body("b"), punch("c", "b")]]) {
+      const placed = place(bodies, [20, 170, 320]);
+      const contacts = stageContacts(placed, bodies, 400);
+      expect(contacts).toHaveLength(2);
+      // Each striker's burst is at its own blow, not at the one it takes.
+      for (const c of contacts) expect(impactPoint(c.striker, contacts).x).toBeCloseTo(c.x);
+      for (const { striker, target, x } of contacts) {
+        expect(x).toBeCloseTo(striker.x + (striker.mirror ? 2.5 : 47.5));
+        // The near side of the face, so a blow from behind does not reach through.
+        expect(x).toBeCloseTo(target.x + 25 + (striker.mirror ? 22 : -22));
+      }
+    }
+  });
+
   it("keeps the pair inside the panel", () => {
     const bodies = [body("a", { pose: "punch", target: "b" }), body("b")];
     const placed = place(bodies, [-40, 0]);

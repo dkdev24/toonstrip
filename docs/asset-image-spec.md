@@ -233,8 +233,8 @@ describes single torso files by the name between `torso-` and `.png`:
 
 `neck`, `lift`, `reach` and `receive` are in that file's own pixels, `headTilt`
 in degrees clockwise. `reach` is the fist or palm that lands on a document's
-`target`; `receive` is where another character's reach lands, the front of the
-face by default. All but `neck` are for named poses only.
+`target`; `receive` is where another character's reach lands, the near side of
+the face by default. All but `neck` are for named poses only.
 
 ## 7. Errors vs warnings
 

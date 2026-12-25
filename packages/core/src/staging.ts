@@ -57,12 +57,17 @@ function reachOf(item: PlacedBody): Point | undefined {
   return torso.reach && onPanel(item, { x: torsoPos.x + torso.reach.x, y: torsoPos.y + torso.reach.y });
 }
 
-/** Where a figure is touched: the pose's own point, or else the front of the face, which every figure has. */
-function receiveOf(item: PlacedBody): Point {
+/**
+ * Where a figure is touched: the pose's own point, or else the side of the face
+ * nearest `striker` (its front, with nobody there), which every figure has.
+ */
+function receiveOf(item: PlacedBody, striker?: PlacedBody): Point {
   const { torso, torsoPos, face, faceX, headHeight, posed } = item.figure;
+  // Struck from behind when both look the same way.
+  const side = striker?.mirror === item.mirror ? -1 : 1;
   return onPanel(item, torso.receive
     ? { x: torsoPos.x + torso.receive.x, y: torsoPos.y + torso.receive.y }
-    : { x: faceX + face.figure.width * 0.44, y: ((posed?.headTop ?? 0) + headHeight) / 2 });
+    : { x: faceX + side * face.figure.width * 0.44, y: ((posed?.headTop ?? 0) + headHeight) / 2 });
 }
 
 export interface Contact {
@@ -74,30 +79,35 @@ export interface Contact {
 }
 
 /**
- * Close the gap between each reaching pose and its target. Both move half the
- * way, along the ground only, and the pair stays inside the panel. `placed`
- * and `bodies` run in step. A pose without a `reach` touches nobody.
+ * Close the gap between each reaching pose and its target. Both sides move half
+ * the way, along the ground only, and stay inside the panel. Figures already in
+ * contact move as one group, so a second blow never pulls the first one apart.
+ * `placed` and `bodies` run in step. A pose without a `reach` touches nobody.
  */
 export function stageContacts(placed: PlacedBody[], bodies: readonly Body[], width: number): Contact[] {
-  const contacts: Contact[] = [];
+  const pairs: { striker: PlacedBody; target: PlacedBody }[] = [];
+  const groups = new Map(placed.map((item) => [item, [item]]));
+  const move = (group: PlacedBody[], dx: number) => group.forEach((item) => { item.x += dx; });
   for (const [i, body] of bodies.entries()) {
     const striker = placed[i]!;
     const target = placed[targetIndex(body, bodies)];
     const reach = reachOf(striker);
     if (!target || !reach) continue;
-    // Two figures reaching for each other already met when the first was staged.
-    if (contacts.some((c) => c.striker === target && c.target === striker)) continue;
-    const gap = receiveOf(target).x - reach.x;
-    striker.x += gap / 2;
-    target.x -= gap / 2;
-    const left = Math.min(striker.x, target.x);
-    const right = Math.max(...[striker, target].map((p) => p.x + p.figure.width * p.scale));
-    const shift = right - left > width ? (width - left - right) / 2 : Math.max(0, -left) - Math.max(0, right - width);
-    striker.x += shift;
-    target.x += shift;
-    contacts.push({ striker, target, ...reachOf(striker)! });
+    const ours = groups.get(striker)!;
+    const theirs = groups.get(target)!;
+    // Already joined: two figures reaching for each other, or a ring of them.
+    if (ours === theirs) continue;
+    const gap = receiveOf(target, striker).x - reach.x;
+    move(ours, gap / 2);
+    move(theirs, -gap / 2);
+    const group = [...ours, ...theirs];
+    for (const item of group) groups.set(item, group);
+    const left = Math.min(...group.map((p) => p.x));
+    const right = Math.max(...group.map((p) => p.x + p.figure.width * p.scale));
+    move(group, right - left > width ? (width - left - right) / 2 : Math.max(0, -left) - Math.max(0, right - width));
+    pairs.push({ striker, target });
   }
-  return contacts;
+  return pairs.map((pair) => ({ ...pair, ...reachOf(pair.striker)! }));
 }
 
 /**
@@ -105,7 +115,7 @@ export function stageContacts(placed: PlacedBody[], bodies: readonly Body[], wid
  * nobody on stage, at its own fist or the spot where it was hit.
  */
 export function impactPoint(item: PlacedBody, contacts: readonly Contact[]): Point {
-  return contacts.find((c) => c.striker === item || c.target === item) ?? reachOf(item) ?? receiveOf(item);
+  return contacts.find((c) => c.striker === item) ?? contacts.find((c) => c.target === item) ?? reachOf(item) ?? receiveOf(item);
 }
 
 /**

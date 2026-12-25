@@ -88,7 +88,7 @@ interface PackedPart {
   headTilt?: number;      // named poses: radians the head turns about the neck, clockwise
   lift?: number;          // named poses: the lowest point's height off the ground, in sheet pixels
   reach?: { x: number; y: number };    // named poses: the fist or palm that touches a `target`, in this part's pixels
-  receive?: { x: number; y: number };  // named poses: where another figure's reach lands (default: front of the face)
+  receive?: { x: number; y: number };  // named poses: where another figure's reach lands (default: near side of the face)
 }
 ```
 

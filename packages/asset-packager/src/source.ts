@@ -30,7 +30,7 @@ export interface PoseDecl {
   lift?: number;
   /** Named poses only: the fist or palm that touches another character, in input-canvas pixels. */
   reach?: AnchorPoint;
-  /** Named poses only: where another character's `reach` lands. Defaults to the front of the face. */
+  /** Named poses only: where another character's `reach` lands. Defaults to the near side of the face. */
   receive?: AnchorPoint;
 }
 
