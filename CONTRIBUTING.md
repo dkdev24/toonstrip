@@ -42,6 +42,7 @@ Read `TOONSTRIP_DEV_PLAN.md` §2 for the full architecture rationale.
 - `packages/next` — `react`'s `<ComicStrip>` behind a Next.js App Router
   client boundary, plus an SSR-placeholder helper (`docs/next.md`)
 - `packages/pack-comic-chat`, `packages/pack-example` — asset packs
+- `packages/pack-example-art` — the code that draws `pack-example` (private)
   (`docs/packs.md`)
 - `packages/cli` — the `toonstrip` command
 - `packages/asset-packager` — the `toonstrip-pack` command: per-pose PNGs or

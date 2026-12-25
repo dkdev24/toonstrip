@@ -4,8 +4,8 @@ Cross-session context memory. Update this file at the end of every session.
 
 ## Current Version
 
-**0.15.9** (repo; npm: schema 0.1.3, core 0.1.9, element 0.1.11, astro 0.1.13, packs 0.1.1,
-asset-packager **0.4.0** (unpublished, see Next Actions), cli 0.2.4, react 0.1.3,
+**0.16.0** (repo, unreleased; npm: schema 0.1.3, core 0.1.9, element 0.1.11, astro 0.1.13, packs 0.1.1
+(pack-example **0.2.0** and asset-packager **0.4.0** unpublished, see Next Actions), cli 0.2.4, react 0.1.3,
 vue 0.1.2, next 0.1.2)
 Toolchain: Node 24 (`.nvmrc` 24.22.1) since 0.15.9; first git tag + GitHub release.
 
@@ -28,7 +28,10 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 2. **M16 S0 is GO, confirmed at 4K** (MediaPipe, 9/9, 4.3% neck spread vs ±14%; heads
    0.7x of `spec.cell` 256). Next: start **S1** (`anchor-guide --measure`). S3's cut must
    be region-based — a scanline amputates a raised hand on face swap (`odyssey-poc/crossmix.png`). Details in `NOTES.md`.
-3. `.zip`-pack loader / per-pose anchor overrides (unstarted); Odysseus `torso-NEUTRAL`
+3. **Code-drawn pack passes** (189/189 joins) and is now the art of `pack-example` 0.2.0 (drawn in
+   `packages/pack-example-art`): publish it with 0.16.0 and correct that `CHANGELOG.md` date. It also found sheet bleed, fixed with a 2px
+   gutter in `asset-packager` (goes out with 0.4.0).
+4. `.zip`-pack loader / per-pose anchor overrides (unstarted); Odysseus `torso-NEUTRAL`
    touch-up; KO copy + axe/Lighthouse on `/ko/` (§13.6).
 
 ## Open Issues

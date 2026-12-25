@@ -1,21 +1,70 @@
 {
   "name": "example",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
+  "description": "A frog, an owl and a cat at a lost property office. Drawn entirely from code.",
   "characters": [
     {
       "id": "pip",
       "name": "Pip",
       "manifest": "characters/pip/pip.json",
       "sheet": "characters/pip/sheet.png"
+    },
+    {
+      "id": "dori",
+      "name": "Dori",
+      "manifest": "characters/dori/dori.json",
+      "sheet": "characters/dori/sheet.png"
+    },
+    {
+      "id": "station-cat",
+      "name": "Station cat",
+      "manifest": "characters/station-cat/station-cat.json",
+      "sheet": "characters/station-cat/sheet.png"
     }
   ],
   "backdrops": [
     {
       "id": "meadow",
       "file": "backdrops/meadow.png",
-      "width": 240,
-      "height": 240
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "station-night",
+      "file": "backdrops/station-night.png",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "ticket-office",
+      "file": "backdrops/ticket-office.png",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "umbrella-wall",
+      "file": "backdrops/umbrella-wall.png",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "platform-bench",
+      "file": "backdrops/platform-bench.png",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "office-window",
+      "file": "backdrops/office-window.png",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "id": "plain-wall",
+      "file": "backdrops/plain-wall.png",
+      "width": 1024,
+      "height": 1024
     }
   ]
 }

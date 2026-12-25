@@ -3,8 +3,8 @@
 An asset pack is what supplies the actual character art and backdrop images a
 `ComicStripDocument` references by id. toonstrip ships one default pack
 (`@toonstrip/pack-comic-chat`, the 15-character Comic Chat roster) and one
-small original pack used only to prove the contract (`@toonstrip/pack-example`,
-one character — see the end of this doc). Anyone can write a new pack; this
+small original pack (`@toonstrip/pack-example`, three characters and seven
+backdrops drawn from code — see the end of this doc). Anyone can write a new pack; this
 document is that walkthrough.
 
 > **Don't want to hand-write a rect table?** If you have (or can generate) one
@@ -38,7 +38,7 @@ way — read either as a working reference alongside this doc.
     { "id": "pip", "name": "Pip", "manifest": "characters/pip/pip.json", "sheet": "characters/pip/sheet.png" }
   ],
   "backdrops": [
-    { "id": "meadow", "file": "backdrops/meadow.png", "width": 240, "height": 240 }
+    { "id": "meadow", "file": "backdrops/meadow.png", "width": 1024, "height": 1024 }
   ]
 }
 ```
@@ -189,8 +189,8 @@ while writing it (see `NOTES.md` "M5") — every command below was run for
 real against `@toonstrip/pack-example`.
 
 1. **Draw or generate art.** Pip's sheet (`packages/pack-example/characters/pip/sheet.png`)
-   is drawn by a small script (`packages/pack-example/scripts/generate.mjs`)
-   using `@napi-rs/canvas` — you don't need a script; any image editor
+   is drawn from code in `packages/pack-example-art` and packed by
+   `@toonstrip/asset-packager` — you don't need a script; any image editor
    producing a single sheet image works too. At minimum you need one
    `NEUTRAL` face and one torso drawn somewhere in the sheet, each as a
    rectangular region.

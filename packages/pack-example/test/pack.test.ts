@@ -5,33 +5,33 @@ import { loadCastManifest, loadPackJson } from "../src/index.js";
 describe("pack-example", () => {
   const pack = loadPackJson();
 
-  it("declares one original character with a license", () => {
+  it("declares its original cast with a license", () => {
     expect(pack.license).toBe("MIT");
-    expect(pack.characters.map((c) => c.id)).toEqual(["pip"]);
+    expect(pack.characters.map((c) => c.id)).toEqual(["pip", "dori", "station-cat"]);
   });
 
-  it("declares one original backdrop", () => {
-    expect(pack.backdrops.map((b) => b.id)).toEqual(["meadow"]);
+  it("keeps the meadow backdrop that 0.1 documents use", () => {
+    expect(pack.backdrops.map((b) => b.id)).toContain("meadow");
   });
 
-  it("the sheet and manifest exist on disk", () => {
-    const manifest = loadCastManifest();
-    const pip = manifest.cast.pip;
-    expect(existsSync(pip.sheet)).toBe(true);
-    expect(pip.faces.length).toBeGreaterThan(0);
-    expect(pip.torsos.length).toBeGreaterThan(0);
+  it.each(["pip", "dori", "station-cat"])("%s has a sheet, faces and torsos", (id) => {
+    const avatar = loadCastManifest().cast[id];
+    expect(existsSync(avatar.sheet)).toBe(true);
+    expect(avatar.faces.length).toBeGreaterThan(0);
+    expect(avatar.torsos.length).toBeGreaterThan(0);
   });
 
-  it("has at least a NEUTRAL face (minimum pose requirement)", () => {
-    const manifest = loadCastManifest();
-    expect(manifest.cast.pip.faces.some((f) => f.emotion === "NEUTRAL")).toBe(true);
+  it("gives everyone a NEUTRAL face (minimum pose requirement)", () => {
+    for (const avatar of Object.values(loadCastManifest().cast)) {
+      expect(avatar.faces.some((f) => f.emotion === "NEUTRAL")).toBe(true);
+    }
   });
 
-  it("the backdrop file exists on disk with matching dimensions", () => {
-    const manifest = loadCastManifest();
-    const meadow = manifest.backdrops[0];
-    expect(existsSync(meadow.file)).toBe(true);
-    expect(meadow.width).toBeGreaterThan(0);
-    expect(meadow.height).toBeGreaterThan(0);
+  it("every backdrop file exists on disk with a size", () => {
+    for (const backdrop of loadCastManifest().backdrops) {
+      expect(existsSync(backdrop.file)).toBe(true);
+      expect(backdrop.width).toBeGreaterThan(0);
+      expect(backdrop.height).toBeGreaterThan(0);
+    }
   });
 });

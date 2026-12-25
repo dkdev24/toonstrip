@@ -9,8 +9,9 @@
           "character": "pip",
           "emotion": {
             "angle": 0,
-            "intensity": 0.5
+            "intensity": 1
           },
+          "requested": true,
           "pose": "wave"
         }
       ],
@@ -18,28 +19,87 @@
         {
           "speaker": "pip",
           "balloon": "speech",
-          "text": "Hi! I'm from the example pack."
+          "text": "Hi! I'm Pip, from the example pack."
         }
       ]
     },
     {
-      "backdrop": "meadow",
+      "backdrop": "umbrella-wall",
       "camera": "medium",
       "bodies": [
         {
-          "character": "pip",
+          "character": "dori",
           "emotion": {
             "angle": 0,
-            "intensity": 0.2
+            "intensity": 0
           },
-          "pose": "shrug"
+          "requested": true
         }
       ],
       "speakers": [
         {
-          "speaker": "pip",
+          "speaker": "dori",
           "balloon": "speech",
-          "text": "One character, one backdrop, one manifest."
+          "text": "I'm Dori. I look after the lost umbrellas."
+        }
+      ]
+    },
+    {
+      "backdrop": "platform-bench",
+      "camera": "medium",
+      "bodies": [
+        {
+          "character": "station-cat",
+          "emotion": {
+            "angle": 0,
+            "intensity": 1
+          },
+          "requested": true
+        },
+        {
+          "character": "pip",
+          "emotion": {
+            "angle": 0,
+            "intensity": 1
+          },
+          "requested": true
+        }
+      ],
+      "speakers": [
+        {
+          "speaker": "station-cat",
+          "balloon": "speech",
+          "text": "Three of us, seven backdrops."
+        }
+      ]
+    },
+    {
+      "backdrop": "ticket-office",
+      "camera": "medium",
+      "bodies": [
+        {
+          "character": "dori",
+          "emotion": {
+            "angle": 0.7853981633974483,
+            "intensity": 1
+          },
+          "requested": true,
+          "pose": "point"
+        },
+        {
+          "character": "pip",
+          "emotion": {
+            "angle": 1.5707963267948966,
+            "intensity": 1
+          },
+          "requested": true
+        }
+      ],
+      "speakers": [
+        {
+          "speaker": "dori",
+          "balloon": "speech",
+          "text": "And not one of us was drawn by hand. We're all code."
         }
       ]
     }

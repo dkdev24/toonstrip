@@ -1,7 +1,7 @@
 {
   "name": "@toonstrip/pack-example",
-  "version": "0.1.1",
-  "description": "A small, original toonstrip asset pack proving the pack contract, and a starting point for building your own.",
+  "version": "0.2.0",
+  "description": "A small, original toonstrip asset pack drawn entirely from code: a frog, an owl and a cat, with seven backdrops.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -15,12 +15,10 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "generate": "node scripts/generate.mjs",
     "test": "vitest run",
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "@napi-rs/canvas": "^0.1.100",
     "@types/node": "^24.19.2",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"

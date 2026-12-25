@@ -4,6 +4,20 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
+## Code-drawn art replaces pack-example, sheet gutter fix (0.16.0, unreleased)
+
+**Date:** 2026-12-25
+
+### Changes
+
+- `@toonstrip/pack-example` 0.2.0: the placeholder Pip and meadow are replaced by three characters (9 faces, 7 torsos each) and seven backdrops. `pip` and `meadow` keep their ids. The site's home roster, playground samples and asset-packs docs (en/ko) follow.
+- New private package `packages/pack-example-art` holds the art, drawn from SVG code, packed by `asset-packager` with explicit anchors, 0 warnings. Its tests compare all 189 face/torso composites with the same figure drawn in one piece (worst 0.46% of pixels), and check gesture visibility, mirroring safety and sheet gutters.
+- This revisits the "Programmatically generated vector art was considered and set aside" conclusion in `NOTES.md`: for simple, bold cartoon characters the authoring cost turned out small. Realistic human figures are still untested.
+- `asset-packager`: `shelfPack` packed parts edge to edge, so a scaled `drawImage` sampled the neighbouring part and left faint lines beside figures. Parts now have a 2px gutter (`SHEET_GUTTER`), with a test. Packs built before this need a rebuild to benefit.
+- No npm publish.
+
+---
+
 ## Security: ws override floor added (no version bump)
 
 **Date:** 2026-12-04

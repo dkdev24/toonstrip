@@ -9,8 +9,9 @@
           "character": "pip",
           "emotion": {
             "angle": 0,
-            "intensity": 0.5
+            "intensity": 1
           },
+          "requested": true,
           "pose": "wave"
         }
       ],
@@ -18,28 +19,87 @@
         {
           "speaker": "pip",
           "balloon": "speech",
-          "text": "안녕! 나는 예제 팩에서 왔어."
+          "text": "안녕! 난 예제 팩에서 온 핍이야."
         }
       ]
     },
     {
-      "backdrop": "meadow",
+      "backdrop": "umbrella-wall",
       "camera": "medium",
       "bodies": [
         {
-          "character": "pip",
+          "character": "dori",
           "emotion": {
             "angle": 0,
-            "intensity": 0.2
+            "intensity": 0
           },
-          "pose": "shrug"
+          "requested": true
         }
       ],
       "speakers": [
         {
-          "speaker": "pip",
+          "speaker": "dori",
           "balloon": "speech",
-          "text": "캐릭터 하나, 배경 하나, 매니페스트 하나."
+          "text": "난 도리. 잃어버린 우산을 맡고 있지."
+        }
+      ]
+    },
+    {
+      "backdrop": "platform-bench",
+      "camera": "medium",
+      "bodies": [
+        {
+          "character": "station-cat",
+          "emotion": {
+            "angle": 0,
+            "intensity": 1
+          },
+          "requested": true
+        },
+        {
+          "character": "pip",
+          "emotion": {
+            "angle": 0,
+            "intensity": 1
+          },
+          "requested": true
+        }
+      ],
+      "speakers": [
+        {
+          "speaker": "station-cat",
+          "balloon": "speech",
+          "text": "우리 셋에 배경이 일곱 개야."
+        }
+      ]
+    },
+    {
+      "backdrop": "ticket-office",
+      "camera": "medium",
+      "bodies": [
+        {
+          "character": "dori",
+          "emotion": {
+            "angle": 0.7853981633974483,
+            "intensity": 1
+          },
+          "requested": true,
+          "pose": "point"
+        },
+        {
+          "character": "pip",
+          "emotion": {
+            "angle": 1.5707963267948966,
+            "intensity": 1
+          },
+          "requested": true
+        }
+      ],
+      "speakers": [
+        {
+          "speaker": "dori",
+          "balloon": "speech",
+          "text": "손으로 그린 건 하나도 없어. 전부 코드야."
         }
       ]
     }

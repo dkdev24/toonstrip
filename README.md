@@ -54,7 +54,8 @@ Full FAQ: [toonstrip.danielkimdev.com/docs/faq/](https://toonstrip.danielkimdev.
 | `packages/vue` | A `<ComicStrip>` Vue component wrapping `element` |
 | `packages/next` | **Deprecated** — `react`'s `<ComicStrip>` now carries its own `'use client'` directive and `cli` exports the SSR-placeholder helper directly; see `docs/next.md` |
 | `packages/pack-comic-chat` | The default asset pack: the original 15-character Comic Chat roster + 3 backdrops (MIT, see its `NOTICE`) |
-| `packages/pack-example` | A second, small, wholly original pack proving the pack contract isn't coupled to `pack-comic-chat` |
+| `packages/pack-example` | A second, wholly original pack (a frog, an owl, a cat and seven backdrops) proving the pack contract isn't coupled to `pack-comic-chat` |
+| `packages/pack-example-art` | The code that draws `pack-example` (private, not published) |
 | `packages/cli` | The `toonstrip` CLI (`pack validate`, `render` to PNG) |
 | `packages/asset-packager` | The `toonstrip-pack` CLI: turns per-pose PNGs *or* grid sheets into a valid pack (validate, slice, register, sheet-pack, derive join anchors). No model, no network |
 | `examples/astro-blog` | A minimal Astro site embedding a live strip in a blog post |

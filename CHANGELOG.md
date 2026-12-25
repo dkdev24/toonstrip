@@ -6,6 +6,22 @@ shipped. Written for users; the engineering history behind each entry is in `WOR
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.16.0 — 2026-12-25
+
+**Packages:** `@toonstrip/pack-example` 0.2.0, `@toonstrip/asset-packager` 0.4.0.
+
+### Changed
+
+- `@toonstrip/pack-example` has new art: Pip is now a frog, joined by Dori the owl and the
+  station cat, with nine faces and seven torsos each and seven backdrops, all drawn from code.
+  `pip` and `meadow` keep their ids, so existing documents still render. `dori` and
+  `station-cat` are new ids and may collide with another registered pack.
+
+### Fixed
+
+- `@toonstrip/asset-packager` leaves a 2px gutter between parts on a sheet. Parts packed edge
+  to edge could show a faint line beside a figure. Rebuild a pack to pick this up.
+
 ## 0.15.9 — 2026-10-26
 
 **Packages:** none published; every package is unchanged since 0.15.8.

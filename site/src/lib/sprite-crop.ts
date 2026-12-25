@@ -12,11 +12,13 @@ export interface SpriteSource {
  */
 export function spriteCropStyle(source: SpriteSource, size: number): string {
   const scale = Math.min(size / Math.max(source.thumb.width, source.thumb.height), 2);
+  // Unrounded: whole-pixel rounding shifts the crop enough to clip an edge or show the next part.
+  const px = (n: number) => `${(n * scale).toFixed(2)}px`;
   return [
-    `width:${Math.round(source.thumb.width * scale)}px`,
-    `height:${Math.round(source.thumb.height * scale)}px`,
+    `width:${px(source.thumb.width)}`,
+    `height:${px(source.thumb.height)}`,
     `background-image:url(${source.sheetUrl})`,
-    `background-size:${Math.round(source.sheetWidth * scale)}px ${Math.round(source.sheetHeight * scale)}px`,
-    `background-position:-${Math.round(source.thumb.x * scale)}px -${Math.round(source.thumb.y * scale)}px`,
+    `background-size:${px(source.sheetWidth)} ${px(source.sheetHeight)}`,
+    `background-position:-${px(source.thumb.x)} -${px(source.thumb.y)}`,
   ].join(";");
 }

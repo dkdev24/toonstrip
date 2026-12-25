@@ -1,0 +1,317 @@
+{
+  "name": "Station cat",
+  "type": "COMPLEX",
+  "torsoFirst": true,
+  "sheet": "sheet.png",
+  "sheetWidth": 1024,
+  "sheetHeight": 2085,
+  "faces": [
+    {
+      "kind": "face",
+      "index": 0,
+      "emotion": "ANGRY",
+      "angle": 3.9269908169872414,
+      "intensity": 1,
+      "cx": 136,
+      "cy": 185,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 136,
+      "figure": {
+        "x": 0,
+        "y": 1879,
+        "width": 279,
+        "height": 206
+      },
+      "aura": null
+    },
+    {
+      "kind": "face",
+      "index": 1,
+      "emotion": "BORED",
+      "angle": 1.5707963267948966,
+      "intensity": 1,
+      "cx": 132,
+      "cy": 208,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 132,
+      "figure": {
+        "x": 0,
+        "y": 1424,
+        "width": 278,
+        "height": 229
+      },
+      "aura": null
+    },
+    {
+      "kind": "face",
+      "index": 2,
+      "emotion": "COY",
+      "angle": 0.7853981633974483,
+      "intensity": 1,
+      "cx": 129,
+      "cy": 217,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 129,
+      "figure": {
+        "x": 685,
+        "y": 1068,
+        "width": 278,
+        "height": 239
+      },
+      "aura": null
+    },
+    {
+      "kind": "face",
+      "index": 3,
+      "emotion": "HAPPY",
+      "angle": 0,
+      "intensity": 1,
+      "cx": 136,
+      "cy": 207,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 136,
+      "figure": {
+        "x": 280,
+        "y": 1424,
+        "width": 279,
+        "height": 228
+      },
+      "aura": null
+    },
+    {
+      "kind": "face",
+      "index": 4,
+      "emotion": "LAUGH",
+      "angle": 5.497787143782138,
+      "intensity": 1,
+      "cx": 143,
+      "cy": 218,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 143,
+      "figure": {
+        "x": 405,
+        "y": 1068,
+        "width": 278,
+        "height": 240
+      },
+      "aura": null
+    },
+    {
+      "kind": "face",
+      "index": 5,
+      "emotion": "NEUTRAL",
+      "angle": 0,
+      "intensity": 0,
+      "cx": 136,
+      "cy": 207,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 136,
+      "figure": {
+        "x": 561,
+        "y": 1424,
+        "width": 279,
+        "height": 228
+      },
+      "aura": null
+    },
+    {
+      "kind": "face",
+      "index": 6,
+      "emotion": "SAD",
+      "angle": 3.141592653589793,
+      "intensity": 1,
+      "cx": 131,
+      "cy": 201,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 131,
+      "figure": {
+        "x": 0,
+        "y": 1655,
+        "width": 278,
+        "height": 222
+      },
+      "aura": null
+    },
+    {
+      "kind": "face",
+      "index": 7,
+      "emotion": "SCARED",
+      "angle": 2.356194490192345,
+      "intensity": 1,
+      "cx": 139,
+      "cy": 195,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 139,
+      "figure": {
+        "x": 561,
+        "y": 1655,
+        "width": 279,
+        "height": 216
+      },
+      "aura": null
+    },
+    {
+      "kind": "face",
+      "index": 8,
+      "emotion": "SHOUT",
+      "angle": 4.71238898038469,
+      "intensity": 1,
+      "cx": 141,
+      "cy": 200,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 141,
+      "figure": {
+        "x": 280,
+        "y": 1655,
+        "width": 279,
+        "height": 221
+      },
+      "aura": null
+    }
+  ],
+  "torsos": [
+    {
+      "kind": "torso",
+      "index": 0,
+      "emotion": "DOUBLEPOINT",
+      "angle": 1004,
+      "intensity": 1,
+      "cx": 214,
+      "cy": 57,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 214,
+      "figure": {
+        "x": 428,
+        "y": 0,
+        "width": 422,
+        "height": 354
+      },
+      "aura": null
+    },
+    {
+      "kind": "torso",
+      "index": 1,
+      "emotion": "NEUTRAL",
+      "angle": 0,
+      "intensity": 0,
+      "cx": 214,
+      "cy": 57,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 214,
+      "figure": {
+        "x": 407,
+        "y": 712,
+        "width": 403,
+        "height": 354
+      },
+      "aura": null
+    },
+    {
+      "kind": "torso",
+      "index": 2,
+      "emotion": "NEUTRAL",
+      "angle": 0,
+      "intensity": 0,
+      "cx": 224,
+      "cy": 57,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 224,
+      "figure": {
+        "x": 0,
+        "y": 356,
+        "width": 413,
+        "height": 354
+      },
+      "aura": null
+    },
+    {
+      "kind": "torso",
+      "index": 3,
+      "emotion": "POINTOTHER",
+      "angle": 1002,
+      "intensity": 1,
+      "cx": 214,
+      "cy": 57,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 214,
+      "figure": {
+        "x": 0,
+        "y": 0,
+        "width": 426,
+        "height": 354
+      },
+      "aura": null
+    },
+    {
+      "kind": "torso",
+      "index": 4,
+      "emotion": "POINTSELF",
+      "angle": 1003,
+      "intensity": 1,
+      "cx": 214,
+      "cy": 57,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 214,
+      "figure": {
+        "x": 0,
+        "y": 1068,
+        "width": 403,
+        "height": 354
+      },
+      "aura": null
+    },
+    {
+      "kind": "torso",
+      "index": 5,
+      "emotion": "SHRUG",
+      "angle": 1005,
+      "intensity": 1,
+      "cx": 214,
+      "cy": 57,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 214,
+      "figure": {
+        "x": 415,
+        "y": 356,
+        "width": 409,
+        "height": 354
+      },
+      "aura": null
+    },
+    {
+      "kind": "torso",
+      "index": 6,
+      "emotion": "WAVE",
+      "angle": 1001,
+      "intensity": 1,
+      "cx": 214,
+      "cy": 57,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 214,
+      "figure": {
+        "x": 0,
+        "y": 712,
+        "width": 405,
+        "height": 354
+      },
+      "aura": null
+    }
+  ],
+  "bodies": []
+}

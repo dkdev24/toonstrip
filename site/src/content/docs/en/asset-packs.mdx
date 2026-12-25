@@ -17,7 +17,7 @@ pose table, and backdrop images. The renderer never ships art of its own.
 | Pack | npm | name | Contents |
 |---|---|---|---|
 | Comic Chat | `@toonstrip/pack-comic-chat` | `comic-chat` | 15 characters, 3 backdrops. The original Microsoft Comic Chat art, MIT. |
-| Example | `@toonstrip/pack-example` | `example` | 1 character (`pip`), 1 backdrop (`meadow`). Original, tiny, and the template for your own. |
+| Example | `@toonstrip/pack-example` | `example` | 3 characters (`pip`, `dori`, `station-cat`), 7 backdrops (`meadow`, `ticket-office`, `umbrella-wall`, `station-night`, `platform-bench`, `office-window`, `plain-wall`). Original art, drawn from code, MIT. |
 
 <CodeAndStrip doc={pip} packs={["example"]} title="The example pack" layout="side" />
 
@@ -60,7 +60,7 @@ my-pack/
     { "id": "pip", "name": "Pip", "manifest": "characters/pip/pip.json", "sheet": "characters/pip/sheet.png" }
   ],
   "backdrops": [
-    { "id": "meadow", "file": "backdrops/meadow.png", "width": 240, "height": 240 }
+    { "id": "meadow", "file": "backdrops/meadow.png", "width": 1024, "height": 1024 }
   ]
 }
 ```
@@ -128,8 +128,9 @@ declare at least one torso.
 5. Render one panel with it in the [playground](/playground/) by serving your pack
    locally, or in a Node script through `@toonstrip/core`'s `renderPanel`.
 
-The example pack's sheet is drawn by a 60-line script with `@napi-rs/canvas`; it is the
-smallest complete pack and the one to copy.
+The example pack is drawn entirely from code: each pose is a small SVG function, and
+`@toonstrip/asset-packager` turns the results into sheets and manifests. The source is in
+[`packages/pack-example-art`](https://github.com/dkdev24/toonstrip/tree/main/packages/pack-example-art).
 
 <Callout kind="tip">
 Doing this from real drawings rather than rectangles? Don't write the manifest by hand:

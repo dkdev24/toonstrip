@@ -13,7 +13,8 @@ interface Props {
   label?: boolean;
 }
 const { entry, size = 64, label = true } = Astro.props;
-const style = spriteCropStyle(entry, size);
+// Leave room for the box border, so a sprite that fills its frame is not cut off.
+const style = spriteCropStyle(entry, size - 8);
 ---
 
 <figure class="sprite" title={`${entry.name} (${entry.pack})`}>
