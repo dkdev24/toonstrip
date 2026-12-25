@@ -4,7 +4,7 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
-## Code-drawn art replaces pack-example, sheet gutter fix (0.16.0, unreleased)
+## Code-drawn art replaces pack-example, sheet gutter fix (0.16.0)
 
 **Date:** 2026-12-25
 
@@ -14,7 +14,7 @@ Persistent project history. Append entries; do not edit past entries.
 - New private package `packages/pack-example-art` holds the art, drawn from SVG code, packed by `asset-packager` with explicit anchors, 0 warnings. Its tests compare all 189 face/torso composites with the same figure drawn in one piece (worst 0.46% of pixels), and check gesture visibility, mirroring safety and sheet gutters.
 - This revisits the "Programmatically generated vector art was considered and set aside" conclusion in `NOTES.md`: for simple, bold cartoon characters the authoring cost turned out small. Realistic human figures are still untested.
 - `asset-packager`: `shelfPack` packed parts edge to edge, so a scaled `drawImage` sampled the neighbouring part and left faint lines beside figures. Parts now have a 2px gutter (`SHEET_GUTTER`), with a test. Packs built before this need a rebuild to benefit.
-- No npm publish.
+- Published `@toonstrip/pack-example@0.2.0` and `@toonstrip/asset-packager@0.4.0` (npm asks for a second factor in an interactive terminal; a non-interactive `pnpm publish` stops with `ERR_PNPM_OTP_NON_INTERACTIVE`).
 
 ---
 
