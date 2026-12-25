@@ -4,6 +4,16 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
+## 0.16.1: element cache fix released
+
+**Date:** 2026-12-25
+
+### Changes
+
+- `@toonstrip/element` 0.1.12 (the fix below), with `astro` 0.1.14, `react` 0.1.4 and `vue` 0.1.3 because each pins an exact `element` version. The deprecated `next` stays at 0.1.2, on `react` 0.1.3.
+
+---
+
 ## Stale pack files after a pack update (site; `@toonstrip/element` unpublished)
 
 **Date:** 2026-12-25

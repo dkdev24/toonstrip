@@ -6,6 +6,18 @@ shipped. Written for users; the engineering history behind each entry is in `WOR
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.16.1 — 2026-12-25
+
+**Packages:** `@toonstrip/element` 0.1.12, `@toonstrip/astro` 0.1.14, `@toonstrip/react` 0.1.4,
+`@toonstrip/vue` 0.1.3.
+
+### Fixed
+
+- After a pack update, returning visitors could see the old art, or `no registered pack declares
+  character "…"`, until their browser cache expired. `@toonstrip/element` now revalidates
+  `pack.json` on every load and adds the pack's version to its other file URLs (`?v=0.2.0`). If
+  you ship your own pack, change its `version` whenever its art changes.
+
 ## 0.16.0 — 2026-12-25
 
 **Packages:** `@toonstrip/pack-example` 0.2.0, `@toonstrip/asset-packager` 0.4.0.
