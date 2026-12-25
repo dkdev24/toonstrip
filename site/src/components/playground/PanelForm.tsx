@@ -29,6 +29,8 @@ import {
 
 const CAMERAS: CameraPreset[] = ["establishing", "wide", "medium", "over-shoulder", "close-up", "reaction"];
 
+/** Menu value for "no pose". Not a name a packaged pose can have, so a pose called `none` stays selectable. */
+const NO_POSE = ":none";
 const DASHED = "w-full justify-center border border-dashed border-border-strong text-muted-foreground hover:text-foreground";
 
 /** Dashed full-width "add" affordance so empty groups have an obvious target (DESIGN.md §6.2). */
@@ -237,12 +239,12 @@ function PanelEditor({ panel, index, total, strings, lang }: { panel: Panel; ind
                     </div>
                     <div>
                       <Label>{strings.character.pose}</Label>
-                      <Select value={body.pose ?? "none"} onValueChange={(pose: string) => updateBody(index, j, { pose: pose === "none" ? undefined : pose })}>
+                      <Select value={body.pose ?? NO_POSE} onValueChange={(pose: string) => updateBody(index, j, { pose: pose === NO_POSE ? undefined : pose })}>
                         <SelectTrigger class="mt-1" aria-label={strings.character.pose}><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {/* A pose typed into the JSON stays listed even when this character lacks it. */}
-                          {[...new Set(["none", ...(c?.poses ?? []), ...(body.pose ? [body.pose] : [])])].map((pose) => (
-                            <SelectItem key={pose} value={pose}>{pose}</SelectItem>
+                          {[...new Set([NO_POSE, ...(c?.poses ?? []), ...(body.pose ? [body.pose] : [])])].map((pose) => (
+                            <SelectItem key={pose} value={pose}>{pose === NO_POSE ? "none" : pose}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
