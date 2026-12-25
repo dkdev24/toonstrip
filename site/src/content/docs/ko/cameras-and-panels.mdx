@@ -1,6 +1,6 @@
 ---
 title: 카메라와 패널
-description: 하나의 장면에 적용되는 여섯 가지 프레이밍 프리셋과, 룸 타이틀, 어두운 패널, 대사 없는 인물을 설명합니다.
+description: 하나의 장면에 적용되는 프레이밍 프리셋과, 룸 타이틀, 어두운 패널, 대사 없는 인물을 설명합니다.
 order: 4
 section: Authoring
 ---
@@ -9,13 +9,13 @@ import Callout from "../../../components/site/Callout.astro";
 import cameras from "../../strips/cameras.json";
 import panelOptions from "../../strips/panel-options.json";
 
-패널의 `camera`는 인물과 배경이 얼마나 화면에 보일지를 정합니다. 프리셋은 Comic Chat이
-사용하던 여섯 단계 그대로이며, 이를 번갈아 사용하는 것이 스트립을 똑같은 초상화의 나열이
+패널의 `camera`는 인물과 배경이 얼마나 화면에 보일지를 정합니다. 프리셋 중 여섯 가지는
+Comic Chat이 사용하던 단계 그대로이며, 이를 번갈아 사용하는 것이 스트립을 똑같은 초상화의 나열이
 아니라 만화답게 읽히게 만드는 핵심입니다.
 
-## 여섯 가지 프리셋
+## 프리셋
 
-같은 캐릭터 둘, 같은 배경, 카메라만 여섯 가지입니다.
+같은 캐릭터 둘, 같은 배경에 Comic Chat의 여섯 가지 카메라를 적용했습니다.
 
 <CodeAndStrip doc={cameras} title="한 장면, 여섯 카메라" collapse />
 
@@ -27,6 +27,7 @@ import panelOptions from "../../strips/panel-options.json";
 | `over-shoulder` | 한 발화자가 다른 쪽에게 말할 때. 듣는 쪽이 가깝고 일부 잘려 보입니다. |
 | `close-up` | 얼굴 하나가 화면 대부분을 차지하고 배경은 흐릿합니다. |
 | `reaction` | 머리에 바짝 붙은 샷으로, 말풍선이 없을 것으로 예상됩니다. 박자를 찍는 패널입니다. |
+| `action` | 발밑의 땅까지 몸 전체를 보여줍니다. [달리고, 싸우고, 넘어지는 장면](/docs/emotions-and-poses/#서로-닿는-동작)에 씁니다. 말풍선이 없으면 인물이 더 커집니다. |
 
 <Callout kind="tip">
 establishing → medium → reaction 순서로 이어지는 세 패널짜리 스트립은 자연스럽게 읽힙니다.

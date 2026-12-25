@@ -54,6 +54,9 @@ if (command === "pack" && subcommand === "validate") {
       for (const { character, pose } of result.missingPoses) {
         console.warn(`warning: "${character}" has no "${pose}" pose, drew the usual one instead`);
       }
+      for (const { panel, character, target } of result.missingTargets) {
+        console.warn(`warning: panel ${panel + 1}: "${character}" targets "${target}", who is not on stage`);
+      }
       console.log(`wrote ${out} (${result.width}×${result.height}, ${result.columns} column${result.columns === 1 ? "" : "s"})`);
     })
     .catch((err: Error) => {

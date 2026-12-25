@@ -28,7 +28,7 @@ import type { PackedAvatar, PackedPart } from "@toonstrip/core";
 import { alphaBox, createCanvas, toCanvas, type Box } from "./image.js";
 import { scaleContent } from "./grid.js";
 import type { MeasuredPart } from "./measure.js";
-import { poseKey, type PoseDecl, type SourceCharacter } from "./source.js";
+import { poseKey, type AnchorPoint, type PoseDecl, type SourceCharacter } from "./source.js";
 import { NO_SHIFT } from "./register.js";
 import { angleFor, type AssetImageSpec, type PartKind } from "./spec.js";
 
@@ -142,6 +142,7 @@ function packedPart(
     ? { x: decl.neck.x * scale, y: decl.neck.y * scale }
     : pose ? measured.marker : null;
   const neck = own ?? { x: join.x + align.dx * scale, y: join.y + align.dy * scale };
+  const inPart = (p: AnchorPoint) => ({ x: Math.round(p.x * scale - box.x), y: Math.round(p.y * scale - box.y) });
   const cx = Math.round(neck.x - box.x);
   const cy = Math.round(neck.y - box.y + extraCy);
   return {
@@ -162,6 +163,8 @@ function packedPart(
     ...(pose ? { pose } : {}),
     ...(decl.headTilt ? { headTilt: (decl.headTilt * Math.PI) / 180 } : {}),
     ...(decl.lift ? { lift: Math.round(decl.lift * scale) } : {}),
+    ...(decl.reach ? { reach: inPart(decl.reach) } : {}),
+    ...(decl.receive ? { receive: inPart(decl.receive) } : {}),
   };
 }
 

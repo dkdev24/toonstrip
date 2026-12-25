@@ -28,12 +28,15 @@ interface Panel {
 }
 
 type CameraPreset =
-  | "establishing" | "wide" | "medium" | "close-up" | "reaction" | "over-shoulder";
+  | "establishing" | "wide" | "medium" | "close-up" | "reaction" | "over-shoulder" | "action";
 
 interface Body {
   character: string;                              // a character id the pack declares
   emotion: { angle: number; intensity: number };   // REQUIRED — see "Emotion wheel" below
   pose?: string;                                   // optional gesture or pack pose, independent of emotion
+  target?: string;                                 // character this body acts on; they face each other
+  facing?: "left" | "right";                       // default: its target, or the panel's middle
+  effects?: ("speed" | "impact")[];                // motion lines behind it, a burst at the contact
   requested?: boolean;                             // stage even if silent (default: true if it has a line)
 }
 
@@ -75,6 +78,12 @@ while `SAD`. `"wave"`, `"point"` and `"shrug"` work in every version;
 `@toonstrip/core` 0.2.0 or later. The example pack (`pip`, `dori`, `station-cat`) adds `walk`, `run`, `jump`,
 `sit`, `think`, `cheer`, `high-five`, `punch`, `hurt` and `fallen`; the Comic Chat pack
 adds none. A pose the character lacks draws the usual torso and logs a warning. Omit `pose` for a character who is just standing.
+
+For action, give the striker `"pose": "punch"` (or `"high-five"`) and `"target": "<id>"`, and the
+renderer brings the two together until the hand lands. Put the pair next to each other in
+`bodies`, use `"camera": "action"` to show whole bodies, and add `"effects": ["impact"]` for the
+burst or `["speed"]` for motion lines. These four fields need `@toonstrip/schema` and
+`@toonstrip/core` 0.3.0 or later.
 
 ## Default pack: `@toonstrip/pack-comic-chat`
 
@@ -305,7 +314,7 @@ Report the ids the pack declares back to the user — those ids are what a docum
 
 - Forgetting `Body.emotion` — it is required, there is no default.
 - Passing a bare number or string for `emotion` instead of `{ angle, intensity }`.
-- Inventing a `camera` value outside the six listed presets.
+- Inventing a `camera` value outside the listed presets.
 - Inventing a character/backdrop id not in the registered pack's roster.
 - Adding an extra key the schema doesn't define (typos are rejected, not ignored).
 - Trying to add a character by editing a pack's `pack.json` or a manifest's rect table by

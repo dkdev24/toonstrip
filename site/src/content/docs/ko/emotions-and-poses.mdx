@@ -10,6 +10,7 @@ import emotions from "../../strips/emotions.json";
 import intensity from "../../strips/intensity.json";
 import poses from "../../strips/poses.json";
 import namedPoses from "../../strips/ko/named-poses.json";
+import action from "../../strips/ko/action.json";
 
 인물의 `emotion`은 휠 위의 좌표입니다. `angle`은 라디안 단위이고, `intensity`는 0부터
 1까지입니다. 렌더러는 캐릭터가 속한 팩에 선언된 얼굴 중 가장 가까운 것을 찾아 그립니다.
@@ -74,6 +75,29 @@ NEUTRAL은 HAPPY와 같은 각도를 공유합니다. `{ angle: 0, intensity: 0 
 <Callout>
 팩 고유 포즈를 쓰려면 `@toonstrip/schema` 0.2.0과 `@toonstrip/core` 0.2.0 이상이 필요합니다. 이전
 버전은 `pose` 값이 `wave`, `point`, `shrug`가 아닌 문서를 거부합니다.
+</Callout>
+
+## 서로 닿는 동작
+
+`target`에는 동작의 상대가 되는 캐릭터를 적습니다. 그러면 둘이 서로 마주 보고, 손을 뻗는 포즈라면
+상대에게 닿을 때까지 둘 사이가 좁혀집니다. example 팩에서는 `punch`와 `high-five`가 그런 포즈입니다.
+상대는 어떤 포즈든, 어느 팩의 캐릭터든 상관없습니다.
+
+`effects`는 효과를 더합니다. `speed`는 캐릭터 뒤로 속도선을 그리고, `impact`는 상대에게 닿는 지점에
+타격 효과를 그립니다. 아무에게도 닿지 않는 캐릭터라면 맞은 자리에 그려지므로, `hurt`에 `impact`를 쓰면
+패널 밖에서 날아온 공격도 표현할 수 있습니다.
+
+`facing`은 캐릭터를 `left`나 `right`로 돌립니다. 생략하면 상대를 보고, 상대가 없으면 패널 가운데를
+봅니다. 달아나는 장면에 쓰면 좋습니다.
+
+<CodeAndStrip doc={action} packs={["example"]} title="접촉과 효과" collapse />
+
+두 캐릭터는 `bodies`에 나란히 적으세요. 사이에 다른 캐릭터가 있으면 그 앞을 가리게 됩니다. 이런
+포즈에는 몸 전체를 보여주는 `action` [카메라](/docs/cameras-and-panels/)가 잘 어울립니다.
+
+<Callout>
+`target`, `facing`, `effects`와 `action` 카메라를 쓰려면 `@toonstrip/schema` 0.3.0과
+`@toonstrip/core` 0.3.0 이상이 필요합니다. 이전 버전은 이 값을 쓴 문서를 거부합니다.
 </Callout>
 
 ## 선택 방식

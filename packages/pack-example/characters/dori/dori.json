@@ -4,7 +4,7 @@
   "torsoFirst": true,
   "sheet": "sheet.png",
   "sheetWidth": 1024,
-  "sheetHeight": 3647,
+  "sheetHeight": 3667,
   "faces": [
     {
       "kind": "face",
@@ -324,8 +324,8 @@
       "cyDelta": 0,
       "x": 240,
       "figure": {
-        "x": 378,
-        "y": 2202,
+        "x": 0,
+        "y": 2600,
         "width": 475,
         "height": 365
       },
@@ -360,19 +360,27 @@
       "angle": 1000,
       "intensity": 1,
       "cx": 174,
-      "cy": 82,
+      "cy": 139,
       "cxDelta": 0,
       "cyDelta": 0,
       "x": 174,
       "figure": {
-        "x": 0,
-        "y": 2949,
-        "width": 429,
-        "height": 350
+        "x": 448,
+        "y": 1790,
+        "width": 434,
+        "height": 407
       },
       "aura": null,
       "pose": "high-five",
-      "headTilt": -0.05235987755982988
+      "headTilt": -0.05235987755982988,
+      "reach": {
+        "x": 403,
+        "y": 36
+      },
+      "receive": {
+        "x": 403,
+        "y": 36
+      }
     },
     {
       "kind": "torso",
@@ -386,7 +394,7 @@
       "cyDelta": 0,
       "x": 130,
       "figure": {
-        "x": 0,
+        "x": 516,
         "y": 2202,
         "width": 376,
         "height": 389
@@ -408,8 +416,8 @@
       "cyDelta": 0,
       "x": 253,
       "figure": {
-        "x": 448,
-        "y": 1790,
+        "x": 0,
+        "y": 2202,
         "width": 514,
         "height": 396
       },
@@ -430,13 +438,17 @@
       "cyDelta": 0,
       "x": 185,
       "figure": {
-        "x": 0,
-        "y": 2593,
-        "width": 436,
+        "x": 477,
+        "y": 2600,
+        "width": 447,
         "height": 354
       },
       "aura": null,
-      "pose": "punch"
+      "pose": "punch",
+      "reach": {
+        "x": 434,
+        "y": 84
+      }
     },
     {
       "kind": "torso",
@@ -451,7 +463,7 @@
       "x": 285,
       "figure": {
         "x": 0,
-        "y": 3301,
+        "y": 3321,
         "width": 516,
         "height": 346
       },
@@ -473,7 +485,7 @@
       "x": 165,
       "figure": {
         "x": 518,
-        "y": 3301,
+        "y": 3321,
         "width": 321,
         "height": 315
       },
@@ -492,8 +504,8 @@
       "cyDelta": 0,
       "x": 158,
       "figure": {
-        "x": 431,
-        "y": 2949,
+        "x": 427,
+        "y": 2967,
         "width": 314,
         "height": 350
       },
@@ -513,8 +525,8 @@
       "cyDelta": 0,
       "x": 234,
       "figure": {
-        "x": 438,
-        "y": 2593,
+        "x": 0,
+        "y": 2967,
         "width": 425,
         "height": 352
       },

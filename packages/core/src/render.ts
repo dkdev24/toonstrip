@@ -12,6 +12,7 @@ import { gestureAngle, type EmotionOption } from "./emotion.js";
 import { balloonFont, COMIC_FONT_FAMILY, drawBalloon, measureBalloon, type BalloonBox } from "./balloon.js";
 import { layoutBalloons, type BalloonInput, type Rect } from "./balloon-layout.js";
 import { UNIT } from "./layout.js";
+import { drawImpact, drawSpeedLines, facesLeft, impactPoint, isSpeaker, stageContacts } from "./staging.js";
 
 /** The bodiless caption channel — a line with no speaking body. */
 export const CAPTION = "caption";
@@ -26,6 +27,8 @@ type Shot = {
     fill: number;
     /** Vertical framing: 1 shows the whole figure, lower crops toward the head. */
     reveal: number;
+    /** Ground visible below the feet, as a fraction of panel height. */
+    floor?: number;
     headFill?: never; headTop?: never;
   }
   /**
@@ -38,11 +41,11 @@ type Shot = {
     headFill: number;
     /** Where the head-top sits, as a fraction of panel height. */
     headTop: number;
-    fill?: never; reveal?: never;
+    fill?: never; reveal?: never; floor?: never;
   }
 );
 
-/** The six camera presets, as framing. */
+/** The camera presets, as framing. */
 const SHOTS: Record<CameraPreset, Shot> = {
   // Tight on the subject: the head fills the frame and the body is cropped
   // away. Carries no balloon, so nothing else holds the head to one size.
@@ -54,7 +57,13 @@ const SHOTS: Record<CameraPreset, Shot> = {
   "close-up": { fill: 1.35, reveal: 0.62, backdrop: 0.5 },
   "over-shoulder": { fill: 0.86, reveal: 0.78, backdrop: 0.6 },
   medium: { fill: 0.78, reveal: 0.95, backdrop: 0.75 },
+  // Whole bodies with ground under their feet, so a run or a fall reads. This
+  // fill is what the balloon band leaves; without one, see ACTION_SILENT.
+  action: { fill: 0.49, reveal: 1, floor: 0.06, backdrop: 0.9 },
 };
+
+/** `action` in a panel with no speech or thought balloon: the figures take the empty band too. */
+const ACTION_SILENT: Shot = { fill: 0.68, reveal: 1, floor: 0.06, backdrop: 0.9 };
 
 /**
  * Panel scale is capped rather than free: this art is roughly 400x400 at
@@ -127,7 +136,6 @@ export function renderPanel(
   ctx: CanvasRenderingContext2D, panel: Panel, cast: Cast,
   width: number, height: number, options: RenderOptions = {},
 ): void {
-  const shot = SHOTS[panel.camera ?? "medium"];
   const cycles = options.cycles ?? new Map<string, PoseCycle>();
   // Every fixed-CSS-px layout constant (font size, line height, chrome,
   // margins) is expressed at native `UNIT` size and multiplied out by this
@@ -140,6 +148,7 @@ export function renderPanel(
   // A speech or thought balloon needs a column beside the head; a caption is
   // a top box and does not, so a caption-only panel never shrinks its figures.
   const hasColumnBalloon = panel.speakers.some((line) => line.balloon !== "caption");
+  const shot = panel.camera === "action" && !hasColumnBalloon ? ACTION_SILENT : SHOTS[panel.camera ?? "medium"];
   const widthCap = hasColumnBalloon ? width * MAX_FIGURE_WIDTH : Infinity;
 
   ctx.save();
@@ -159,6 +168,7 @@ export function renderPanel(
   // until its head-top clears the top band, so the balloon has room to sit
   // above and drop its tail. Only when such a balloon exists.
   if (hasColumnBalloon) applyHeadroom(placed, height);
+  const contacts = stageContacts(placed, bodies.map((b) => b.body), width);
 
   // The figures are laid out in the dark and then not drawn, deliberately,
   // and in that order: balloons are placed *over their speakers*, so
@@ -166,10 +176,18 @@ export function renderPanel(
   // tails would point at nothing. Darkness removes what the reader can see,
   // not where anyone is standing.
   if (!panel.dark) {
-    for (const item of placed) {
+    const withEffect = (name: string) => placed.filter((_, i) => bodies[i]!.body.effects?.some((e) => e === name));
+    const draw = (item: PlacedBody) => {
       const sheet = cast.sheets.get(item.speaker);
       if (sheet) drawFigure(ctx, sheet, item.figure, item.x, item.y, item.scale, item.mirror);
-    }
+    };
+    // Whoever reaches goes last, so the fist lands on its target. The burst goes
+    // under every reaching hand, or it would hide the contact it marks.
+    const reaching = new Set(contacts.flatMap((c) => (c.target.figure.torso.reach ? [c.target, c.striker] : [c.striker])));
+    for (const item of withEffect("speed")) drawSpeedLines(ctx, item, width, uiScale);
+    for (const item of placed) if (!reaching.has(item)) draw(item);
+    for (const item of withEffect("impact")) drawImpact(ctx, impactPoint(item, contacts), height * 0.13);
+    reaching.forEach(draw);
   }
 
   // Metadata, over the figures and under nothing: it owns its band, so it
@@ -183,12 +201,6 @@ export function renderPanel(
   ctx.lineWidth = 2;
   ctx.strokeRect(1, 1, width - 2, height - 2);
   ctx.restore();
-}
-
-/** A body earns the stage if requested, or if it speaks this panel. */
-export function isSpeaker(body: Body, speakers: readonly Line[]): boolean {
-  if (body.requested) return true;
-  return speakers.some((line) => line.speaker === body.character);
 }
 
 /**
@@ -235,10 +247,8 @@ export function layoutAvatars(
   const n = bodies.length;
   if (n === 0) return [];
 
-  // Stage order is stable by insertion (no talk-to graph exists to score a
-  // better one); facing turns the row inward — the leftmost faces right, the
-  // rightmost faces left, an exact tie (an odd row's middle) keeps facing right.
-  const flip = bodies.map((_, i) => n - 1 - i < i);
+  // Stage order is stable by insertion: the document's order is left to right.
+  const flip = facesLeft(bodies.map((b) => b.body));
   const scales = bodies.map((b) => fit(b.figure, height, shot.fill ?? 0, widthCap, shot.headFill));
   const widths = bodies.map((b, i) => b.figure.width * scales[i]!);
   const sumWidth = widths.reduce((a, w) => a + w, 0);
@@ -263,7 +273,7 @@ export function layoutAvatars(
     placed.push({
       speaker: body.character, figure, scale, x,
       y: shot.headTop === undefined
-        ? height - (figure.height + (figure.posed?.lift ?? 0)) * scale * shot.reveal
+        ? height * (1 - (shot.floor ?? 0)) - (figure.height + (figure.posed?.lift ?? 0)) * scale * shot.reveal
         : height * shot.headTop - headBox(figure).top * scale,
       mirror: flip[i]!,
     });

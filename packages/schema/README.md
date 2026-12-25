@@ -43,11 +43,13 @@ validateDocument(doc); // throws ComicStripValidationError on a malformed shape
   `Body[]` on stage, and the `Line[]` spoken this panel
 - `Body` — a character id, an `Emotion` (`angle`/`intensity` on the emotion
   wheel), an optional `pose`: a gesture (`wave`, `point`,
-  `shrug`, `point-self`, `double-point`) or a name the character's pack ships
+  `shrug`, `point-self`, `double-point`) or a name the character's pack ships;
+  optionally the `target` it acts on, the side it is `facing`, and `effects`
+  (`speed`, `impact`)
 - `Line` — a speaker (a character id, or `"caption"`), a `BalloonKind`
   (`"speech" | "thought" | "caption"`), and text
 - `CameraPreset` — one of `"reaction" | "establishing" | "wide" | "close-up" |
-  "over-shoulder" | "medium"`
+  "over-shoulder" | "medium" | "action"`
 
 `character` and `backdrop` ids are just strings here — this package does not
 know about asset packs. Resolving them against a real pack's roster happens

@@ -24,12 +24,15 @@ interface Panel {
 }
 
 type CameraPreset =
-  | "reaction" | "establishing" | "wide" | "close-up" | "over-shoulder" | "medium";
+  | "reaction" | "establishing" | "wide" | "close-up" | "over-shoulder" | "medium" | "action";
 
 interface Body {
   character: string;                              // an id an active asset pack resolves
   emotion: { angle: number; intensity: number };   // required — see "Emotion" below
   pose?: string;                                   // optional — a gesture or a pack's own pose name
+  target?: string;                                 // optional — the character this body acts on
+  facing?: "left" | "right";                       // default: its target, or the panel's middle
+  effects?: ("speed" | "impact")[];                // optional — marks drawn around the body
   requested?: boolean;                             // stage even if silent (default true if it has a line)
 }
 
@@ -66,6 +69,16 @@ looking sad. It is either a built-in gesture (`wave`, `point`, `point-self`,
 `double-point`, `shrug`) or a name the character's pack ships (`run`, `sit`).
 A pose the character lacks is not an error: its usual torso is drawn, and the
 element and the CLI warn about it (`missingPoses` in `@toonstrip/core`).
+
+## Acting on each other
+
+`Body.target` turns two characters to face each other. If the body's pose has a
+`reach` point (`punch` and `high-five` in the example pack), the two are moved
+together until it touches the target, whatever pose the target is in. `impact`
+in `effects` bursts at that point, or where the body was hit if it touches
+nobody; `speed` trails lines behind it. A target who is not on stage in the same
+panel is ignored with a warning (`missingTargets` in `@toonstrip/core`). The
+`action` camera frames whole bodies for these scenes.
 
 ## Validating a document
 

@@ -240,6 +240,7 @@ export function removeBody(i: number, j: number, reassignTo?: string) {
     panels[i].speakers = panels[i].speakers
       .map((l) => (l.speaker === gone.character && reassignTo ? { ...l, speaker: reassignTo } : l))
       .filter((l) => l.speaker !== gone.character);
+    panels[i].bodies = panels[i].bodies.map(({ target, ...b }) => (target && target !== gone.character ? { ...b, target } : b));
     return panels;
   });
 }

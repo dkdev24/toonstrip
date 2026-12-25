@@ -4,6 +4,26 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
+## 0.18.0: contact, effects and the action camera
+
+**Date:** 2026-12-25 (not published yet)
+
+### Changes
+
+- `packages/core/src/staging.ts` holds everything that happens between figures: facing, contact, speed lines and the impact burst. No pose is drawn as a pair. A named torso carries a `reach` point and optionally a `receive` point, and the renderer closes the gap between two figures, so a striking pose works against any character, Comic Chat's included.
+- `receive` defaults to the front of the face. Contact moves figures sideways only, half each, so feet stay on the ground; packs therefore keep hands at a similar height across a cast (`pack-example-art` tests this).
+- `effects` is a list, so a punch can have both speed lines and a burst. The burst is drawn under every reaching hand, because on top it hid the contact it marks.
+- `action` uses a larger figure when no speech or thought balloon needs the top band.
+- `missingTargets` reports a target who is not on stage; the element, `toonstrip render` and the site's strip check use it.
+- `pack-example` 0.4.0: hands in `punch` and `high-five` redrawn at matching heights.
+
+### Notes
+
+- 2,592 panels from both packs, rendered before and after, are byte-identical with the old pack files.
+- Not ported to `grues-in-comic`: new behaviour, not a fix.
+
+---
+
 ## 0.17.0 published
 
 **Date:** 2026-12-25

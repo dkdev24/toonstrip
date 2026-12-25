@@ -226,19 +226,22 @@ describes single torso files by the name between `torso-` and `.png`:
 ```json
 "poses": {
   "run": { "neck": { "x": 590, "y": 410 }, "headTilt": 6, "lift": 40 },
+  "punch": { "neck": { "x": 540, "y": 400 }, "reach": { "x": 830, "y": 470 } },
   "WAVE": { "neck": { "x": 520, "y": 96 } }
 }
 ```
 
-`neck` and `lift` are in that file's own pixels, `headTilt` in degrees
-clockwise. `headTilt` and `lift` are for named poses only.
+`neck`, `lift`, `reach` and `receive` are in that file's own pixels, `headTilt`
+in degrees clockwise. `reach` is the fist or palm that lands on a document's
+`target`; `receive` is where another character's reach lands, the front of the
+face by default. All but `neck` are for named poses only.
 
 ## 7. Errors vs warnings
 
 An **error** means the pack cannot be built: unreadable file, non-square canvas,
 undersized canvas, opaque background, blank image, unknown emotion name,
-intensity outside 0–1, missing NEUTRAL, missing backdrop file, an anchor or neck
-outside the canvas, a `poses` entry with no file.
+intensity outside 0–1, missing NEUTRAL, missing backdrop file, an anchor, neck,
+reach or receive point outside the canvas, a `poses` entry with no file.
 
 A **warning** means it builds and renders but probably looks wrong: fill outside
 the window, soft edges, clipping, a floating torso, a single face pose,

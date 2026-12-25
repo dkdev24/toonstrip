@@ -3,7 +3,9 @@
  * for by name. The resting torsos all share one neck point. These cannot,
  * because a body that leans, leaps or falls takes its neck along, so each one
  * says where its neck is, how far the head turns, and how high it is off the
- * ground (`tilt` in degrees, `lift` in drawing units).
+ * ground (`tilt` in degrees, `lift` in drawing units). `reach` is the hand that
+ * touches a target, and `receive` where a target's own pose is touched. Both are
+ * given on the upright body and lean with it.
  */
 import { C, O, at, hand, limb } from "./kit.mjs";
 import { frog, COAT, COLLAR } from "./frog.mjs";
@@ -12,6 +14,7 @@ import { DOWN, F, cat, leg, seated } from "./cat.mjs";
 
 const end = (d) => d.match(/(-?[\d.]+) (-?[\d.]+)$/).slice(1).map(Number);
 /** An SVG transform and what it does to a point, so art and neck cannot disagree. */
+const touch = (body, points) => Object.fromEntries(Object.entries(points).filter(([, p]) => p).map(([k, p]) => [k, body.move(p)]));
 const about = (deg, [px, py], dx = 0, dy = 0) => {
   const c = Math.cos((deg * Math.PI) / 180), s = Math.sin((deg * Math.PI) / 180);
   return {
@@ -25,9 +28,9 @@ const boot = (x, y, deg) => at(x, y, `<path d="M-19 26 Q-20 -10 -13 -12 L14 -12 
 const sole = (x, y, deg) => at(x, y, `<ellipse rx="25" ry="33" fill="${C.boot}" ${O()}/><path d="M-13 12 H13 M-14 2 H14" fill="none" ${O(4)}/>`, { rotate: deg });
 const frogLeg = (d, deg) => `<path d="${d}" fill="none" ${O(30)}/>` + boot(...end(d), deg);
 const sleeve = (d, kind, deg, r = 14) => { const h = hand(kind, ...end(d), deg, C.frog, r); return h + limb(d, C.coat) + h; };
-const pip = ({ lean = 0, down = 0, tilt = 0, lift = 0, legs, far = "", near = "" }) => {
+const pip = ({ lean = 0, down = 0, tilt = 0, lift = 0, legs, far = "", near = "", reach, receive }) => {
   const body = about(lean, [2, -58], 0, down);
-  return { neck: body.move(frog.neck), tilt, lift, svg: legs + body.draw(far + COAT + near + COLLAR) };
+  return { neck: body.move(frog.neck), tilt, lift, ...touch(body, { reach, receive }), svg: legs + body.draw(far + COAT + near + COLLAR) };
 };
 const FROG_STAND = frogLeg("M-28 -60 L-32 -28", 0) + frogLeg("M32 -60 L36 -28", 0);
 const FROG_ARM = sleeve("M-50 -146 Q-84 -110 -74 -74", "fist", 90);
@@ -70,12 +73,14 @@ frog.named = {
   }),
   "high-five": pip({
     lean: 5, tilt: -3, legs: FROG_STAND, near: FROG_ARM,
-    far: sleeve("M54 -142 Q118 -140 136 -204", "open", -78),
+    far: sleeve("M54 -142 Q124 -146 136 -226", "open", -78),
+    reach: [146, -236], receive: [146, -236],
   }),
   punch: pip({
     lean: 13, tilt: 2,
     legs: frogLeg("M-18 -60 Q-44 -54 -76 -28", 12) + frogLeg("M30 -60 Q64 -58 72 -26", 0),
-    far: sleeve("M54 -142 Q100 -146 158 -158", "fist", -4, 21),
+    reach: [170, -206],
+    far: sleeve("M54 -142 Q108 -160 154 -200", "fist", -22, 21),
     near: sleeve("M-48 -140 Q-92 -84 -22 -104", "fist", -30, 17),
   }),
   hurt: pip({
@@ -94,9 +99,9 @@ frog.named = {
 
 // --- Dori ---------------------------------------------------------------------
 const talon = (d, deg) => `<path d="${d}" fill="none" ${O(12)}/>` + at(...end(d), `<path d="M0 0 L-28 14 M0 0 L2 22 M0 0 L32 12" fill="none" ${O(12)}/>`, { rotate: deg });
-const dori = ({ lean = 0, down = 0, tilt = 0, lift = 0, legs, far = REST_FAR, near = REST_NEAR }) => {
+const dori = ({ lean = 0, down = 0, tilt = 0, lift = 0, legs, far = REST_FAR, near = REST_NEAR, reach, receive }) => {
   const body = about(lean, [6, -60], 0, down);
-  return { neck: body.move(owl.neck), tilt, lift, svg: legs + body.draw(far + TRUNK + near) };
+  return { neck: body.move(owl.neck), tilt, lift, ...touch(body, { reach, receive }), svg: legs + body.draw(far + TRUNK + near) };
 };
 const OWL_STAND = talon("M-34 -46 L-36 -20", 0) + talon("M46 -46 L50 -20", 0);
 
@@ -134,11 +139,13 @@ owl.named = {
   }),
   "high-five": dori({
     lean: 5, tilt: -3, legs: OWL_STAND,
-    far: wing("M98 -196 Q172 -190 188 -272", "open", -80),
+    far: wing("M98 -196 Q176 -206 188 -326", "open", -80),
+    reach: [198, -336], receive: [198, -336],
   }),
   punch: dori({
     lean: 12, legs: talon("M-34 -52 Q-60 -40 -86 -18", 6) + talon("M44 -46 Q70 -34 82 -16", 0),
-    far: wing("M98 -186 Q150 -190 206 -200", "fist", 0, 28),
+    reach: [220, -274],
+    far: wing("M98 -190 Q158 -214 202 -264", "fist", -22, 28),
     near: wing("M-92 -196 Q-140 -118 -40 -132", "fist", -20, 22),
   }),
   hurt: dori({
@@ -160,9 +167,9 @@ const paw = (d, deg, c = C.cat) => limb(d, c, 21) + at(...end(d), `<circle r="14
 const TORSO = `<path d="M-96 -78 Q-94 -124 -36 -118 Q20 -112 62 -136 Q112 -132 104 -84 Q96 -44 44 -52 Q-14 -40 -50 -40 Q-98 -42 -96 -78Z" fill="${C.cat}" ${O()}/>` +
   `<path d="M-46 -116 L-42 -94 M-22 -115 L-20 -92 M2 -115 L4 -94" fill="none" stroke="${C.catD}" stroke-width="7" stroke-linecap="round"/>`;
 const NECK = [72, -118];
-const upright = (legs, { lean = 0, tilt = 0, ...rest } = {}) => {
+const upright = (legs, { lean = 0, tilt = 0, reach, receive, ...rest } = {}) => {
   const body = about(lean, [4, F]);
-  return { neck: body.move(cat.neck), tilt, lift: 0, svg: seated(legs, { ...rest, wrap: body.draw }) };
+  return { neck: body.move(cat.neck), tilt, lift: 0, ...touch(body, { reach, receive }), svg: seated(legs, { ...rest, wrap: body.draw }) };
 };
 
 cat.named = {
@@ -193,8 +200,8 @@ cat.named = {
   })(),
   think: upright({ far: DOWN.far, near: leg(`M-30 ${F - 44} Q-76 ${F - 8} -6 ${F - 30} Q22 ${F - 38} 26 ${F - 54}`, -84) }, { tilt: 6 }),
   cheer: upright({ tailUp: true, near: leg(`M-30 ${F - 52} Q-88 ${F - 58} -96 ${F - 112}`, -100), behind: leg(`M36 ${F - 52} Q94 ${F - 58} 104 ${F - 112}`, -80) }),
-  "high-five": upright({ near: DOWN.near, behind: leg(`M36 ${F - 52} Q102 ${F - 48} 118 ${F - 104}`, -78) }, { lean: 4, tilt: -2 }),
-  punch: upright({ near: leg(`M-30 ${F - 44} Q-66 ${F - 14} -6 ${F - 46}`, -30), behind: leg(`M36 ${F - 50} Q84 ${F - 46} 136 ${F - 58}`, -6) }, { lean: 10 }),
+  "high-five": upright({ near: DOWN.near, behind: leg(`M36 ${F - 52} Q104 ${F - 36} 122 ${F - 96}`, -78) }, { lean: 4, tilt: -2, reach: [130, F - 104], receive: [130, F - 104] }),
+  punch: upright({ near: leg(`M-30 ${F - 44} Q-66 ${F - 14} -6 ${F - 46}`, -30), behind: leg(`M36 ${F - 50} Q84 ${F - 44} 136 ${F - 54}`, -5) }, { lean: 10, reach: [150, F - 55] }),
   hurt: upright({ near: leg(`M-24 ${F - 44} Q-20 ${F - 6} 36 ${F - 30}`, -10), behind: leg(`M36 ${F - 52} Q84 ${F - 56} 112 ${F - 92}`, -40) }, { lean: -18, tilt: -24 }),
   fallen: {
     neck: [88, -76], tilt: 78, lift: 0,

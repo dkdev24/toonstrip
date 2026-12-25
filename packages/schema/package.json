@@ -1,6 +1,6 @@
 {
   "name": "@toonstrip/schema",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "ComicStripDocument v1 types, JSON Schema, and a runtime validator for toonstrip.",
   "license": "MIT",
   "type": "module",

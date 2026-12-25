@@ -100,6 +100,17 @@ describe.each(CAST)("$id", (character) => {
   });
 });
 
+it("reaches at matching heights, so a punch lands and palms meet", () => {
+  const heights = (pose) => CAST.map(({ id }) => {
+    const { avatar } = pack.characters.get(id);
+    const torso = avatar.torsos.find((t) => t.pose === pose);
+    const { height, posed } = figureOf(avatar, avatar.faces.find((f) => f.emotion === "NEUTRAL"), torso);
+    expect(height).toBeGreaterThan(0);
+    return (torso.figure.height - torso.reach.y + posed.lift) / posed.standingHeight;
+  });
+  for (const pose of ["punch", "high-five"]) expect(Math.max(...heights(pose)) - Math.min(...heights(pose))).toBeLessThan(0.08);
+});
+
 it("passes the toonstrip pack validator", async () => {
   expect((await validatePack(dir)).ok).toBe(true);
 });

@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { missingPoses } from "@toonstrip/core";
+import { missingPoses, missingTargets } from "@toonstrip/core";
 import { validateDocument } from "@toonstrip/schema";
 
 const require = createRequire(import.meta.url);
@@ -24,6 +24,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
   try {
     const doc = validateDocument(JSON.parse(readFileSync(new URL(file, dir), "utf-8")));
     const problems = missingPoses(doc, { cast }).map((m) => `${m.character} has no ${m.pose} pose`);
+    problems.push(...missingTargets(doc).map((m) => `${m.character} targets ${m.target}, who is not on stage`));
     doc.panels.forEach((p, i) => {
       if (!ids.backdrops.has(p.backdrop)) problems.push(`panel ${i}: unknown backdrop ${p.backdrop}`);
       const onStage = new Set(p.bodies.map((b) => b.character));

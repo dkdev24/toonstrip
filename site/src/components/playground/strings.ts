@@ -57,6 +57,14 @@ export interface PlaygroundStrings {
     pose: string;
     angle: string;
     intensity: string;
+    target: string;
+    nobody: string;
+    facing: string;
+    facingAuto: string;
+    facingLeft: string;
+    facingRight: string;
+    speed: string;
+    impact: string;
     keepOnStage: string;
     emotion: string;
   };

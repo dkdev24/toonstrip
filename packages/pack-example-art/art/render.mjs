@@ -35,9 +35,10 @@ export function poseFrame(character) {
 }
 
 /** What `source.json` says about a named pose, in its canvas's pixels. */
-export function poseDecl(character, { neck, tilt, lift }) {
+export function poseDecl(character, { neck, tilt, lift, reach, receive }) {
   const { x, y, k } = poseFrame(character);
-  return { neck: { x: (neck[0] - x) * k, y: (neck[1] - y) * k }, headTilt: tilt, lift: lift * k };
+  const point = (p) => p && { x: (p[0] - x) * k, y: (p[1] - y) * k };
+  return { neck: point(neck), headTilt: tilt, lift: lift * k, reach: point(reach), receive: point(receive) };
 }
 
 export function poseCanvas(character, pose) {
