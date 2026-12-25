@@ -4,6 +4,18 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
+## Stale pack files after a pack update (site; `@toonstrip/element` unpublished)
+
+**Date:** 2026-12-25
+
+### Changes
+
+- Returning visitors saw "no registered pack declares character" after the new example pack went live: browsers kept the old `pack.json` for its 1-day `max-age`. `loadCastFromPacks` now fetches `pack.json` with `cache: "no-cache"` and adds `?v=<pack version>` to manifests, sheets and backdrops. The site's thumbnails use the same URLs.
+- A pack's `version` must change whenever its art does.
+- `@toonstrip/element` needs a release for npm users to get this.
+
+---
+
 ## 0.16.0 published to npm
 
 **Date:** 2026-12-25
