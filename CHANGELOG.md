@@ -6,7 +6,7 @@ shipped. Written for users; the engineering history behind each entry is in `WOR
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 0.17.0 — unreleased
+## 0.17.0 — 2026-12-25
 
 **Packages:** `@toonstrip/schema` 0.2.0, `@toonstrip/core` 0.2.0, `@toonstrip/element` 0.1.13,
 `@toonstrip/astro` 0.1.15, `@toonstrip/react` 0.1.5, `@toonstrip/vue` 0.1.4, `@toonstrip/cli` 0.2.5,
