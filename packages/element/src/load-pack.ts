@@ -75,7 +75,7 @@ export async function loadCastFromPacks(
 
   const cast: Record<string, PackedAvatar> = {};
   const sheets = new Map<string, SheetImage>();
-  for (const id of characterIds) {
+  const loadCharacter = async (id: string): Promise<void> => {
     const matches = packs
       .map((pack) => ({ pack, entry: pack.json.characters.find((c) => c.id === id) }))
       .filter((m): m is { pack: (typeof packs)[number]; entry: NonNullable<typeof m.entry> } => !!m.entry);
@@ -89,15 +89,17 @@ export async function loadCastFromPacks(
       );
     }
     const { pack, entry } = matches[0];
-    const avatar = await fetchJson<PackedAvatar>(packFileUrl(pack, entry.manifest));
     const sheetUrl = packFileUrl(pack, entry.sheet);
+    const [avatar, image] = await Promise.all([
+      fetchJson<PackedAvatar>(packFileUrl(pack, entry.manifest)),
+      loadImage(sheetUrl),
+    ]);
     cast[id] = { ...avatar, sheet: sheetUrl };
-    sheets.set(id, await loadImage(sheetUrl));
-  }
+    sheets.set(id, image);
+  };
 
   const backdrops = new Map<string, SheetImage>();
-  const backdropEntries: PackedBackdrop[] = [];
-  for (const id of backdropIds) {
+  const loadBackdrop = async (id: string): Promise<PackedBackdrop> => {
     const matches = packs
       .map((pack) => ({ pack, entry: pack.json.backdrops.find((b) => b.id === id) }))
       .filter((m): m is { pack: (typeof packs)[number]; entry: NonNullable<typeof m.entry> } => !!m.entry);
@@ -112,9 +114,15 @@ export async function loadCastFromPacks(
     }
     const { pack, entry } = matches[0];
     const fileUrl = packFileUrl(pack, entry.file);
-    backdropEntries.push({ ...entry, file: fileUrl });
     backdrops.set(id, await loadImage(fileUrl));
-  }
+    return { ...entry, file: fileUrl };
+  };
+
+  // All at once: one after another, each file would wait for a round trip the last one already made.
+  const [, backdropEntries] = await Promise.all([
+    Promise.all(characterIds.map(loadCharacter)),
+    Promise.all(backdropIds.map(loadBackdrop)),
+  ]);
 
   const manifest: CastManifest = { version: 1, cast, backdrops: backdropEntries };
   return { manifest, sheets, backdrops };

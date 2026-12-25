@@ -4,6 +4,23 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
+## 0.18.1: smaller example art, parallel pack loading
+
+**Date:** 2026-12-25 (not published yet)
+
+### Changes
+
+- `pack-example-art` runs its packed PNGs through `sharp` (libimagequant, 256 colours, quality 90, no dither): 2.79 MB to 0.67 MB for ten images. The art is flat colour, so the lowest PSNR is 47 dB. `sharp` is a dev dependency of this private package only; it was already in the lockfile through Astro.
+- Kept PNG. Lossless WebP of the same pixels is about 20% smaller, but would rename every file in the pack. Lossy WebP came out larger than palette PNG.
+- `load-pack.ts` loaded manifest, sheet and backdrop files strictly in sequence. It now requests them together once `pack.json` has arrived. With both changes, the pack files on the emotions-and-poses docs page finish in 1.3 s instead of 3.6 s (Chromium, 10 Mbps, 100 ms latency).
+- Not done in `asset-packager`: 256 colours would band painted art, so other packs keep full-colour PNGs.
+
+### Also
+
+- 0.18.0 is on npm: all nine versions answer, and `toonstrip render` with `pack-example` 0.4.0 works from a fresh install.
+
+---
+
 ## 0.18.0: contact, effects and the action camera
 
 **Date:** 2026-12-25 (not published yet)

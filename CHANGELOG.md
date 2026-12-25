@@ -6,7 +6,19 @@ shipped. Written for users; the engineering history behind each entry is in `WOR
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 0.18.0 — unreleased
+## 0.18.1 — unreleased
+
+**Packages:** `@toonstrip/element` 0.1.15, `@toonstrip/astro` 0.1.17, `@toonstrip/react` 0.1.7,
+`@toonstrip/vue` 0.1.6, `@toonstrip/pack-example` 0.4.1.
+
+### Changed
+
+- `@toonstrip/pack-example`: images are about a quarter of their previous size (2.8 MB to 0.7 MB for
+  the whole pack), with no visible difference. File names and sizes in pixels are the same.
+- `@toonstrip/element` requests all of a strip's characters and backdrops at once instead of one after
+  another.
+
+## 0.18.0 — 2026-12-25
 
 **Packages:** `@toonstrip/schema` 0.3.0, `@toonstrip/core` 0.3.0, `@toonstrip/element` 0.1.14,
 `@toonstrip/astro` 0.1.16, `@toonstrip/react` 0.1.6, `@toonstrip/vue` 0.1.5, `@toonstrip/cli` 0.2.6,
