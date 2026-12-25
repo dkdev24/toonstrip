@@ -28,7 +28,7 @@ The example sidesteps this with two different CDNs, used for two different
 purposes:
 
 - **[esm.sh](https://esm.sh)** for the JS module:
-  `import "https://esm.sh/@toonstrip/element@0.1.8"`. esm.sh resolves a
+  `import "https://esm.sh/@toonstrip/element@0.1.15"`. esm.sh resolves a
   package's own dependency graph (`@toonstrip/element` imports
   `@toonstrip/core` and `@toonstrip/schema`) into fully-qualified esm.sh URLs
   on the fly, so the browser never sees an unresolved bare specifier.
@@ -60,7 +60,7 @@ recommended production dependency on a third party's uptime.
 <comic-strip id="strip"></comic-strip>
 
 <script type="module">
-  import "https://esm.sh/@toonstrip/element@0.1.8";
+  import "https://esm.sh/@toonstrip/element@0.1.15";
 
   const strip = document.getElementById("strip");
   strip.packs = ["https://unpkg.com/@toonstrip/pack-comic-chat@0.1.1/"];
