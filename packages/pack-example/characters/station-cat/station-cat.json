@@ -4,7 +4,7 @@
   "torsoFirst": true,
   "sheet": "sheet.png",
   "sheetWidth": 1024,
-  "sheetHeight": 4247,
+  "sheetHeight": 4246,
   "faces": [
     {
       "kind": "face",
@@ -345,7 +345,7 @@
       "x": 482,
       "figure": {
         "x": 0,
-        "y": 4007,
+        "y": 4006,
         "width": 517,
         "height": 240
       },
@@ -360,19 +360,27 @@
       "angle": 1000,
       "intensity": 1,
       "cx": 230,
-      "cy": 68,
+      "cy": 56,
       "cxDelta": 0,
       "cyDelta": 0,
       "x": 230,
       "figure": {
-        "x": 428,
-        "y": 2380,
-        "width": 459,
-        "height": 456
+        "x": 0,
+        "y": 2866,
+        "width": 464,
+        "height": 444
       },
       "aura": null,
       "pose": "high-five",
-      "headTilt": -0.03490658503988659
+      "headTilt": -0.03490658503988659,
+      "reach": {
+        "x": 448,
+        "y": 20
+      },
+      "receive": {
+        "x": 448,
+        "y": 20
+      }
     },
     {
       "kind": "torso",
@@ -408,7 +416,7 @@
       "x": 406,
       "figure": {
         "x": 0,
-        "y": 3313,
+        "y": 3312,
         "width": 572,
         "height": 410
       },
@@ -429,13 +437,17 @@
       "cyDelta": 0,
       "x": 251,
       "figure": {
-        "x": 406,
+        "x": 466,
         "y": 2866,
-        "width": 499,
+        "width": 498,
         "height": 442
       },
       "aura": null,
-      "pose": "punch"
+      "pose": "punch",
+      "reach": {
+        "x": 491,
+        "y": 131
+      }
     },
     {
       "kind": "torso",
@@ -450,7 +462,7 @@
       "x": 449,
       "figure": {
         "x": 0,
-        "y": 3725,
+        "y": 3724,
         "width": 629,
         "height": 280
       },
@@ -472,7 +484,7 @@
       "x": 224,
       "figure": {
         "x": 519,
-        "y": 4007,
+        "y": 4006,
         "width": 323,
         "height": 197
       },
@@ -491,8 +503,8 @@
       "cyDelta": 0,
       "x": 214,
       "figure": {
-        "x": 0,
-        "y": 2866,
+        "x": 428,
+        "y": 2380,
         "width": 404,
         "height": 445
       },
@@ -513,7 +525,7 @@
       "x": 377,
       "figure": {
         "x": 574,
-        "y": 3313,
+        "y": 3312,
         "width": 444,
         "height": 327
       },

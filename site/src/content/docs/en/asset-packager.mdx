@@ -153,6 +153,12 @@ A lowercase torso name is a pose of your own: save `torso-run.png`, and document
 `headTilt` is in degrees, clockwise. `lift` is how far the lowest point of the drawing is off the
 ground. All three are optional.
 
+A pose that touches someone, like a punch, also gives `reach`: the pixel at the fist or palm
+that should land on a document's `target`. `receive` is where another character's reach lands on
+this pose, and defaults to the front of the face. `--preview` marks `reach` with a blue dot and
+`receive` with a blue ring. Keep hands at a similar height across the cast, because the renderer
+moves figures sideways only.
+
 Draw the character at the same size as in `torso-NEUTRAL.png`. If the pose needs more room, use a
 larger square canvas rather than a smaller drawing; the scale is kept. Named poses are always
 separate files, never sheet cells.

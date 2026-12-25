@@ -1,6 +1,7 @@
 /**
  * The join preview: every character's NEUTRAL figure and each of its named
- * poses, on a plain background, with the join point crossed and labelled.
+ * poses, on a plain background, with the join point crossed and labelled. A
+ * pose's `reach` is a filled blue dot, its `receive` a ring.
  *
  * This exists because a wrong anchor produces a *valid* pack — the validator
  * cannot tell a chin from an eyebrow. A floating or buried head is obvious in
@@ -70,6 +71,15 @@ export async function renderJoinPreview(packed: PackedCharacter[]): Promise<Buff
     ctx.moveTo(jx, jy - 8);
     ctx.lineTo(jx, jy + 8);
     ctx.stroke();
+
+    for (const [point, radius] of [[figure.torso.reach, 4], [figure.torso.receive, 8]] as const) {
+      if (!point) continue;
+      ctx.beginPath();
+      ctx.arc(drawX + (figure.torsoPos.x + point.x) * scale, drawY + (figure.torsoPos.y + point.y) * scale, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = ctx.fillStyle = "#1565c0";
+      if (radius === 4) ctx.fill();
+      else ctx.stroke();
+    }
 
     ctx.fillStyle = "#111";
     ctx.font = "bold 12px sans-serif";

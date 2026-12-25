@@ -206,3 +206,33 @@ test("pose menu lists the character's own poses; a pose it lacks draws anyway an
   await write("swim");
   await expect.poll(() => warnings.join()).toContain('"pip" has no "swim" pose');
 });
+
+test("target, facing and effects controls write clean JSON; removing the target clears it", async ({ page }) => {
+  const warnings: string[] = [];
+  page.on("console", (message) => message.type() === "warning" && warnings.push(message.text()));
+  await page.goto("/playground/");
+  await expect(strip(page)).toHaveCount(3);
+  // Short enough that the editor renders every line of it.
+  const [first, second] = ["dan", "anna"];
+  const bodies = [first, second].map((character) => ({ character, emotion: { angle: 0, intensity: 1 }, requested: true }));
+  await jsonPane(page).click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.insertText(JSON.stringify({ version: 1, panels: [{ backdrop: "field", bodies, speakers: [] }] }));
+  await expect(strip(page)).toHaveCount(1);
+  await page.getByRole("tab", { name: "Panel 1" }).click();
+  await page.getByRole("combobox", { name: "Acts on" }).first().click();
+  await page.getByRole("option", { name: second }).click();
+  await page.getByRole("combobox", { name: "Facing" }).first().click();
+  await page.getByRole("option", { name: "left" }).click();
+  await page.getByLabel("Impact burst").first().check();
+  await page.getByRole("radio", { name: "action", exact: true }).click();
+  const read = async () => ((await readJson(page)) as { panels: { camera: string; bodies: Record<string, unknown>[] }[] }).panels[0];
+  expect(await read()).toMatchObject({ camera: "action", bodies: [{ character: first, target: second, facing: "left", effects: ["impact"] }, {}] });
+  await page.getByLabel("Impact burst").first().uncheck();
+  await page.locator("li").getByRole("button", { name: "Remove", exact: true }).nth(1).click();
+  const left = (await read()).bodies;
+  expect(left).toHaveLength(1);
+  expect(left[0]).not.toHaveProperty("target");
+  expect(left[0]).not.toHaveProperty("effects");
+  expect(warnings).toEqual([]);
+});

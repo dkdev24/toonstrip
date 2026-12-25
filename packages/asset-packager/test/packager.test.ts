@@ -304,6 +304,14 @@ describe("named poses", () => {
     expect(torso.headTilt).toBeCloseTo(Math.PI / 2);
   });
 
+  it("packs reach and receive in the trimmed part's own pixels", async () => {
+    const poses = { run: { neck: { x: 300, y: 210 }, reach: { x: 390, y: 260 }, receive: { x: 110, y: 205 } } };
+    const result = await buildPack({ source: sourceDir({ ...files(), "characters/a/torso-run.png": run }, { characters: [{ id: "a", poses }] }), out: tmp() });
+    expect(result.characters[0]!.avatar.torsos.find((t) => t.pose)).toMatchObject({ reach: { x: 290, y: 60 }, receive: { x: 10, y: 5 } });
+    const bad = await analyze(sourceDir({ ...files(), "characters/a/torso-run.png": run }, { characters: [{ id: "a", poses: { run: { reach: { x: 900, y: 0 } } } }] }));
+    expect(bad.report.errors.map((e) => e.message).join()).toMatch(/puts the reach at \(900, 0\)/);
+  });
+
   it("leaves the resting art where it was on the sheet", async () => {
     const rects = async (extra: SourceFiles) =>
       (await buildPack({ source: sourceDir({ ...files(), ...extra }), out: tmp() })).characters[0]!.avatar.torsos[0]!.figure;

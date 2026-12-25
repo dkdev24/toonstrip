@@ -191,13 +191,15 @@ function validateCharacter(
       error(`has no torso-${key}.png to describe`);
       continue;
     }
-    const { neck, headTilt, lift } = decl;
+    const { neck, headTilt, lift, reach, receive } = decl;
     const edge = measured.native.width;
-    if (neck && !(neck.x >= 0 && neck.y >= 0 && neck.x <= edge && neck.y <= edge)) {
-      error(`puts the neck at (${neck.x}, ${neck.y}), outside its ${edge}x${edge} input canvas`);
+    for (const [name, p] of Object.entries({ neck, reach, receive })) {
+      if (p && !(p.x >= 0 && p.y >= 0 && p.x <= edge && p.y <= edge)) {
+        error(`puts the ${name} at (${p.x}, ${p.y}), outside its ${edge}x${edge} input canvas`);
+      }
     }
-    if (!measured.part.pose && (headTilt !== undefined || lift !== undefined)) {
-      error(`sets headTilt or lift, which only a named pose (torso-run.png) can have`);
+    if (!measured.part.pose && [headTilt, lift, reach, receive].some((v) => v !== undefined)) {
+      error(`sets headTilt, lift, reach or receive, which only a named pose (torso-run.png) can have`);
     }
     if (![headTilt ?? 0, lift ?? 0].every(Number.isFinite) || (lift ?? 0) < 0) {
       error(`needs headTilt in degrees and lift as pixels off the ground, 0 or more`);

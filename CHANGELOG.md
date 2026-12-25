@@ -6,6 +6,26 @@ shipped. Written for users; the engineering history behind each entry is in `WOR
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.18.0 — unreleased
+
+**Packages:** `@toonstrip/schema` 0.3.0, `@toonstrip/core` 0.3.0, `@toonstrip/element` 0.1.14,
+`@toonstrip/astro` 0.1.16, `@toonstrip/react` 0.1.6, `@toonstrip/vue` 0.1.5, `@toonstrip/cli` 0.2.6,
+`@toonstrip/asset-packager` 0.6.0, `@toonstrip/pack-example` 0.4.0.
+
+### Added
+
+- `target` on a body: the two characters face each other, and a pose that reaches, such as `punch` or
+  `high-five`, is moved until it touches. The target can be in any pose and from any pack.
+- `effects` on a body: `speed` trails motion lines, `impact` draws a burst at the point of contact.
+- `facing` on a body, to turn a figure left or right.
+- `action` camera: whole bodies with ground under their feet.
+- `@toonstrip/asset-packager`: `reach` and `receive` points for a named pose, marked in `--preview`.
+
+### Changed
+
+- `@toonstrip/pack-example`: hands in `punch` and `high-five` are at matching heights across the
+  three characters, so they meet.
+
 ## 0.17.0 — 2026-12-25
 
 **Packages:** `@toonstrip/schema` 0.2.0, `@toonstrip/core` 0.2.0, `@toonstrip/element` 0.1.13,

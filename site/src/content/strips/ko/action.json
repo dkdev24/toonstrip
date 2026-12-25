@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "panels": [
+    {
+      "backdrop": "meadow",
+      "camera": "action",
+      "bodies": [
+        {
+          "character": "pip",
+          "emotion": {
+            "angle": 0,
+            "intensity": 1
+          },
+          "requested": true,
+          "pose": "run",
+          "facing": "right",
+          "effects": [
+            "speed"
+          ]
+        }
+      ],
+      "speakers": [
+        {
+          "speaker": "pip",
+          "balloon": "speech",
+          "text": "같이 가!"
+        }
+      ]
+    },
+    {
+      "backdrop": "meadow",
+      "camera": "action",
+      "bodies": [
+        {
+          "character": "pip",
+          "emotion": {
+            "angle": 0,
+            "intensity": 1
+          },
+          "requested": true,
+          "pose": "high-five",
+          "target": "station-cat",
+          "effects": [
+            "impact"
+          ]
+        },
+        {
+          "character": "station-cat",
+          "emotion": {
+            "angle": 0,
+            "intensity": 1
+          },
+          "requested": true,
+          "pose": "high-five"
+        }
+      ],
+      "speakers": []
+    },
+    {
+      "backdrop": "platform-bench",
+      "camera": "action",
+      "bodies": [
+        {
+          "character": "pip",
+          "emotion": {
+            "angle": 3.93,
+            "intensity": 1
+          },
+          "requested": true,
+          "pose": "punch",
+          "target": "dori",
+          "effects": [
+            "speed",
+            "impact"
+          ]
+        },
+        {
+          "character": "dori",
+          "emotion": {
+            "angle": 3.14,
+            "intensity": 1
+          },
+          "requested": true,
+          "pose": "hurt"
+        }
+      ],
+      "speakers": [
+        {
+          "speaker": "caption",
+          "balloon": "caption",
+          "text": "한편, 영화판에서는"
+        }
+      ]
+    }
+  ]
+}

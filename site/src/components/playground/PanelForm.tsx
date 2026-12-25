@@ -7,7 +7,7 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Copy, Plus, Trash2, X } from "lucide-preact";
-import type { Panel, CameraPreset } from "@toonstrip/schema";
+import type { Panel, CameraPreset, Effect } from "@toonstrip/schema";
 import { EmotionWheel, EmotionLabel, emotionName } from "./EmotionWheel";
 import type { Lang } from "../../i18n/utils";
 import { interpolate } from "../../i18n/utils";
@@ -27,10 +27,12 @@ import {
   addLine, updateLine, removeLine, moveLine,
 } from "../../lib/playground/state";
 
-const CAMERAS: CameraPreset[] = ["establishing", "wide", "medium", "over-shoulder", "close-up", "reaction"];
+const CAMERAS: CameraPreset[] = ["establishing", "wide", "medium", "over-shoulder", "close-up", "reaction", "action"];
+const EFFECTS: Effect[] = ["speed", "impact"];
 
 /** Menu value for "no pose". Not a name a packaged pose can have, so a pose called `none` stays selectable. */
 const NO_POSE = ":none";
+const NOBODY = ":nobody";
 const DASHED = "w-full justify-center border border-dashed border-border-strong text-muted-foreground hover:text-foreground";
 
 /** Dashed full-width "add" affordance so empty groups have an obvious target (DESIGN.md §6.2). */
@@ -248,6 +250,44 @@ function PanelEditor({ panel, index, total, strings, lang }: { panel: Panel; ind
                           ))}
                         </SelectContent>
                       </Select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <Label>{strings.character.target}</Label>
+                        <Select value={body.target ?? NOBODY} onValueChange={(target: string) => updateBody(index, j, { target: target === NOBODY ? undefined : target })}>
+                          <SelectTrigger class="mt-1" aria-label={strings.character.target}><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {[...new Set([NOBODY, ...panel.bodies.map((b) => b.character).filter((id) => id !== body.character), ...(body.target ? [body.target] : [])])].map((id) => (
+                              <SelectItem key={id} value={id}>{id === NOBODY ? strings.character.nobody : id}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>{strings.character.facing}</Label>
+                        <Select value={body.facing ?? "auto"} onValueChange={(v: string) => updateBody(index, j, { facing: v === "left" || v === "right" ? v : undefined })}>
+                          <SelectTrigger class="mt-1" aria-label={strings.character.facing}><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="auto">{strings.character.facingAuto}</SelectItem>
+                            <SelectItem value="left">{strings.character.facingLeft}</SelectItem>
+                            <SelectItem value="right">{strings.character.facingRight}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                      {EFFECTS.map((effect) => (
+                        <Checkbox
+                          key={effect}
+                          label={strings.character[effect]}
+                          checked={!!body.effects?.includes(effect)}
+                          onChange={(e) => {
+                            const on = (e.currentTarget as HTMLInputElement).checked;
+                            const effects = EFFECTS.filter((x) => (x === effect ? on : body.effects?.includes(x)));
+                            updateBody(index, j, { effects: effects.length ? effects : undefined });
+                          }}
+                        />
+                      ))}
                     </div>
                     {!hasLine && (
                       <Checkbox label={strings.character.keepOnStage} checked={!!body.requested} onChange={(e) => updateBody(index, j, { requested: (e.currentTarget as HTMLInputElement).checked || undefined })} />

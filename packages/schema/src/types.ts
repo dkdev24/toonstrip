@@ -4,9 +4,12 @@ export type CameraPreset =
   | "wide"
   | "close-up"
   | "over-shoulder"
-  | "medium";
+  | "medium"
+  | "action";
 
 export type BalloonKind = "speech" | "thought" | "caption";
+
+export type Effect = "speed" | "impact";
 
 export interface Emotion {
   angle: number;
@@ -24,6 +27,12 @@ export interface Body {
   emotion: Emotion;
   /** Claims the torso; the emotion still picks the face. A pose the pack lacks draws the usual torso. */
   pose?: PoseName;
+  /** Character id this body acts on: the two face each other, and a pose that reaches (`punch`) touches it. */
+  target?: string;
+  /** Overrides the side the figure would turn to, which is its target or the middle of the panel. */
+  facing?: "left" | "right";
+  /** `speed` trails lines behind the figure; `impact` bursts where it touches, or was hit. */
+  effects?: Effect[];
   requested?: boolean;
 }
 

@@ -10,6 +10,7 @@ import emotions from "../../strips/emotions.json";
 import intensity from "../../strips/intensity.json";
 import poses from "../../strips/poses.json";
 import namedPoses from "../../strips/named-poses.json";
+import action from "../../strips/action.json";
 
 A body's `emotion` is a point on a wheel: `angle` in radians, `intensity` from 0 to 1. The
 renderer finds the nearest face the character's pack declares and draws that. Because it is
@@ -73,6 +74,29 @@ to find.
 <Callout>
 Named poses need `@toonstrip/schema` 0.2.0 and `@toonstrip/core` 0.2.0 or later. Earlier
 versions reject a document that uses any `pose` other than `wave`, `point` or `shrug`.
+</Callout>
+
+## Acting on each other
+
+`target` names the character a body acts on. The two turn to face each other, and if the pose
+reaches for something, they move together until it lands. In the example pack that is `punch`
+and `high-five`. The target can be in any pose and from any pack.
+
+`effects` adds marks: `speed` trails lines behind the body, and `impact` draws a burst where it
+touches its target. On a body that touches nobody, the burst goes where it was hit, so `hurt`
+with `impact` works for a blow from outside the panel.
+
+`facing` turns a figure `left` or `right`. Without it, a figure faces its target, or the middle
+of the panel. Use it for someone running away.
+
+<CodeAndStrip doc={action} packs={["example"]} title="Contact and effects" collapse />
+
+List the two characters next to each other in `bodies`; anyone between them ends up behind the
+contact. The `action` [camera](/docs/cameras-and-panels/) shows whole bodies, which suits these poses.
+
+<Callout>
+`target`, `facing`, `effects` and the `action` camera need `@toonstrip/schema` 0.3.0 and
+`@toonstrip/core` 0.3.0 or later. Earlier versions reject a document that uses them.
 </Callout>
 
 ## How selection works

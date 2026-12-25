@@ -37,7 +37,7 @@ Copy `art/frog.mjs`. A character is its `neck` point, the `window` (how many
 drawing units a canvas covers), `head(emotion)` and `body(pose)`. The shared
 expressions in `art/kit.mjs` do most of the acting. Named poses (`run`, `sit`)
 are in `art/poses.mjs`, each with its own neck, head tilt and height off the
-ground. Add it to `CAST` in
+ground, plus the hand that `reach`es in a punch or high five. Add it to `CAST` in
 `art/render.mjs`, regenerate, and look at the contact sheet.
 
 ## Limits

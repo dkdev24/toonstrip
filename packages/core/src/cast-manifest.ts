@@ -45,6 +45,10 @@ export interface PackedPart {
   headTilt?: number;
   /** Named poses only: how far the drawing's lowest point is off the ground, in sheet pixels. */
   lift?: number;
+  /** Named poses only: the fist or palm that touches a `target`, in this part's own pixels. */
+  reach?: { x: number; y: number };
+  /** Named poses only: where another figure's `reach` lands. Defaults to the front of the face. */
+  receive?: { x: number; y: number };
   /** The halo, when the pose has one. Drawn before any figure. */
   aura: SheetRect | null;
 }

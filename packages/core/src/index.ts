@@ -10,3 +10,4 @@ export {
 export * from "./balloon-layout.js";
 export * from "./figure.js";
 export * from "./render.js";
+export { isSpeaker, missingTargets } from "./staging.js";

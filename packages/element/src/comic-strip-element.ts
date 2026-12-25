@@ -6,7 +6,7 @@
  * machinery stripped out: a `ComicStripDocument` here is authored data handed
  * over whole, not a stream of panels a game emits (dev plan §0's non-goals).
  */
-import { BALLOON_FONT, type Cast, copyCycles, layoutStrip, missingPoses, type PoseCycle, renderPanel, selectFigures, TITLE_FONT } from "@toonstrip/core";
+import { BALLOON_FONT, type Cast, copyCycles, layoutStrip, missingPoses, missingTargets, type PoseCycle, renderPanel, selectFigures, TITLE_FONT } from "@toonstrip/core";
 import { validateDocument, type ComicStripDocument, type Panel } from "@toonstrip/schema";
 import { describePanel } from "./describe.js";
 import { loadCastFromPacks } from "./load-pack.js";
@@ -167,6 +167,9 @@ export class ComicStripElement extends ElementBase {
     this.#cast = cast;
     for (const { character, pose } of missingPoses(this.#doc, cast.manifest)) {
       console.warn(`comic-strip: "${character}" has no "${pose}" pose, drawing the usual one instead`);
+    }
+    for (const { panel, character, target } of missingTargets(this.#doc)) {
+      console.warn(`comic-strip: panel ${panel + 1}: "${character}" targets "${target}", who is not on stage`);
     }
 
     // Body selection happens once, in document order, and is frozen per panel

@@ -14,10 +14,13 @@
   },
   "definitions": {
     "CameraPreset": {
-      "enum": ["reaction", "establishing", "wide", "close-up", "over-shoulder", "medium"]
+      "enum": ["reaction", "establishing", "wide", "close-up", "over-shoulder", "medium", "action"]
     },
     "BalloonKind": {
       "enum": ["speech", "thought", "caption"]
+    },
+    "Effect": {
+      "enum": ["speed", "impact"]
     },
     "Emotion": {
       "type": "object",
@@ -36,6 +39,12 @@
         "character": { "type": "string", "minLength": 1 },
         "emotion": { "$ref": "#/definitions/Emotion" },
         "pose": { "type": "string", "minLength": 1 },
+        "target": { "type": "string", "minLength": 1 },
+        "facing": { "enum": ["left", "right"] },
+        "effects": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Effect" }
+        },
         "requested": { "type": "boolean" }
       }
     },
