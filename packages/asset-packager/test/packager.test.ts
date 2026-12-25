@@ -133,6 +133,18 @@ describe("the fixture source pack", () => {
     expect(magenta).toBe(0);
   });
 
+  it("leaves a gutter between parts, so a scaled draw never samples its neighbour", async () => {
+    const { source, measured } = await analyze(FIXTURE);
+    const character = source.characters[0]!;
+    const { avatar } = await packCharacter(character, measured.parts.get(character.id)!, source.spec);
+    const rects = [...avatar.faces, ...avatar.torsos].map((p) => p.figure);
+    for (const [i, a] of rects.entries()) for (const b of rects.slice(i + 1)) {
+      const apartX = Math.max(b.x - (a.x + a.width), a.x - (b.x + b.width));
+      const apartY = Math.max(b.y - (a.y + a.height), a.y - (b.y + b.height));
+      expect(Math.max(apartX, apartY)).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it("applies the head-into-collar overlap to the torso's socket, and only there", async () => {
     // The fixture sets joinOverlap: 4; packing the same parts with 0 isolates
     // its effect. A bigger overlap must move the torso socket down (which

@@ -34,6 +34,13 @@ import { angleFor, type AssetImageSpec, type PartKind } from "./spec.js";
 /** Sheet width to pack against. Rows are laid out left to right within it. */
 export const SHEET_WIDTH = 1024;
 
+/**
+ * Empty pixels between two parts on the sheet. The renderer scales a part's
+ * rect with a smoothing filter, which samples just past the rect's edge, so
+ * parts packed edge to edge leak a thin line of their neighbour into the strip.
+ */
+export const SHEET_GUTTER = 2;
+
 export interface JoinPoint {
   x: number;
   y: number;
@@ -101,11 +108,11 @@ function shelfPack(parts: MeasuredPart[]): { placed: Placed[]; width: number; he
   for (const item of boxed) {
     if (x > 0 && x + item.box.width > width) {
       x = 0;
-      y += rowHeight;
+      y += rowHeight + SHEET_GUTTER;
       rowHeight = 0;
     }
     placed.push({ ...item, rect: { x, y, width: item.box.width, height: item.box.height } });
-    x += item.box.width;
+    x += item.box.width + SHEET_GUTTER;
     rowHeight = Math.max(rowHeight, item.box.height);
   }
   return { placed, width, height: y + rowHeight };
