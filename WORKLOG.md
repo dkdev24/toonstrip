@@ -4,6 +4,15 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
+## 0.18.1 published
+
+**Date:** 2026-12-25
+
+- Seven packages published from an interactive terminal: element 0.1.15, astro 0.1.17, react 0.1.7, vue 0.1.6, cli 0.2.7, asset-packager 0.7.0, pack-example 0.4.1. No `workspace:*` leaked into their dependencies.
+- From a fresh install: `pack validate --strict` passes on `pack-example`, `toonstrip-pack build --format webp` works, and `toonstrip render` draws the result.
+
+---
+
 ## 0.18.1: compressed packs, WebP, parallel pack loading
 
 **Date:** 2026-12-25 (not published yet)
