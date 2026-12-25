@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { analyze } from "./analyze.js";
 import { buildPack } from "./build.js";
+import type { ImageFormat } from "./encode.js";
 import { renderAnchorGuide } from "./anchor-guide.js";
 import { renderTemplate, type TemplateKind } from "./template.js";
 import { promptChecklist, sourceJsonScaffold } from "./templates.js";
@@ -12,12 +13,13 @@ function usage(): never {
   console.error(`Usage:
   toonstrip-pack init <source-dir> [--name <pack-name>]
   toonstrip-pack validate <source-dir>
-  toonstrip-pack build <source-dir> --out <pack-dir> [--preview <joins.png>] [--force]
+  toonstrip-pack build <source-dir> --out <pack-dir> [--preview <joins.png>]
+                       [--format png|webp] [--force]
   toonstrip-pack template --out <ref.png> [--kind character|backdrop] [--ids a,b,c]
                           [--columns N] [--rows N] [--cell 512] [--label-band 0.1]
   toonstrip-pack anchor-guide <source-dir> <character-id> [--out <dir>]
 
-A source dir holds source.json plus either individual PNGs
+A source dir holds source.json plus either individual PNGs or WebPs
 (characters/<id>/<kind>-<EMOTION>.png, backdrops/<id>.png) or sheets declared in
 source.json, in any grid shape. See docs/asset-image-spec.md for the image rules
 and docs/asset-sheets.md for sheet input.`);
@@ -152,6 +154,7 @@ async function main(): Promise<number> {
       out,
       force: argv.includes("--force"),
       preview: flag(argv, "preview"),
+      format: flag(argv, "format") as ImageFormat | undefined,
     });
     print(result.warnings, `${result.warnings.length} warning(s)`);
     if (result.files.length === 0) {

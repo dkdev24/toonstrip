@@ -12,6 +12,7 @@ describe("validatePack", () => {
     const result = await validatePack(REAL_PACK_DIR);
     expect(result.errors).toEqual([]);
     expect(result.ok).toBe(true);
+    expect(result.warnings).toEqual([]);
   });
 
   it("rejects a directory with no pack.json", async () => {
@@ -27,7 +28,7 @@ describe("validatePack", () => {
       rmSync(dir, { recursive: true, force: true });
     });
 
-    it("fails when a character is missing its NEUTRAL face", async () => {
+    it("fails when a character is missing its NEUTRAL face, and warns about a heavy sheet", async () => {
       dir = mkdtempSync(join(tmpdir(), "toonstrip-pack-"));
       mkdirSync(join(dir, "characters", "bob"), { recursive: true });
       writeFileSync(
@@ -46,9 +47,10 @@ describe("validatePack", () => {
         join(dir, "characters", "bob", "bob.json"),
         JSON.stringify({ faces: [{ kind: "face", emotion: "HAPPY" }], torsos: [], bodies: [] }),
       );
-      writeFileSync(join(dir, "characters", "bob", "sheet.png"), Buffer.from([0]));
+      writeFileSync(join(dir, "characters", "bob", "sheet.png"), Buffer.alloc(401 * 1024));
 
       const result = await validatePack(dir);
+      expect(result.warnings).toEqual([expect.stringMatching(/"bob": sheet is 401 KB/)]);
       expect(result.ok).toBe(false);
       expect(result.errors.some((e) => e.includes("NEUTRAL"))).toBe(true);
     });

@@ -69,7 +69,7 @@ Filenames are `<kind>-<EMOTION>[@<intensity>][-<variant>].png`, with `kind` eith
 matters, and anything unrecognised in the directory is ignored rather than rejected, so
 reference sketches can live alongside the art.
 
-Every part is a **square, transparent PNG, one pose per file**, at least 256×256 and ideally
+Every part is a **square, transparent PNG or WebP, one pose per file**, at least 256×256 and ideally
 1024×1024. A face is a head with a short neck stub, ending at the join; a torso is shoulders
 to waist with the neck line at its top edge and the bottom running off the canvas. The full
 rules are in [`docs/asset-image-spec.md`](https://github.com/dkdev24/toonstrip/blob/main/docs/asset-image-spec.md).
@@ -180,6 +180,15 @@ the arms, or give the drawing its own `neck` under `poses`, as above.
 A wrong join still produces a *valid* pack, which is what `--preview` is for: it composites
 each character's NEUTRAL pair and every named pose, and crosses the join, so a floating or buried head is visible
 at a glance. Look at it before shipping.
+
+## Image size and format
+
+A strip downloads the whole sheet of every character in it, so `build` compresses what it writes.
+Flat art gets a 256-colour palette, about a quarter of the size. The packager compares the result
+with the original and keeps full colour when a palette would show, as it does on painted art.
+
+For WebP output, set `"format": "webp"` in `source.json` or pass `--format webp`. Painted art gains
+the most. Your drawings can be PNG or WebP either way.
 
 ## Errors vs warnings
 

@@ -9,9 +9,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## 0.18.1 — unreleased
 
 **Packages:** `@toonstrip/element` 0.1.15, `@toonstrip/astro` 0.1.17, `@toonstrip/react` 0.1.7,
-`@toonstrip/vue` 0.1.6, `@toonstrip/pack-example` 0.4.1.
+`@toonstrip/vue` 0.1.6, `@toonstrip/cli` 0.2.7, `@toonstrip/asset-packager` 0.7.0,
+`@toonstrip/pack-example` 0.4.1.
+
+### Added
+
+- `toonstrip-pack build` writes WebP with `--format webp` or `"format": "webp"` in `source.json`, and
+  reads WebP drawings. Hand-made packs could already use WebP images.
+- `toonstrip pack validate` warns about a sheet over 400 KB or a backdrop over 200 KB. `--strict`
+  turns warnings into a failure.
 
 ### Changed
+
+- `toonstrip-pack build` compresses the images it writes. Flat art gets a 256-colour palette; painted
+  art keeps full colour.
 
 - `@toonstrip/pack-example`: images are about a quarter of their previous size (2.8 MB to 0.7 MB for
   the whole pack), with no visible difference. File names and sizes in pixels are the same.

@@ -111,6 +111,6 @@ it("reaches at matching heights, so a punch lands and palms meet", () => {
   for (const pose of ["punch", "high-five"]) expect(Math.max(...heights(pose)) - Math.min(...heights(pose))).toBeLessThan(0.08);
 });
 
-it("passes the toonstrip pack validator", async () => {
-  expect((await validatePack(dir)).ok).toBe(true);
+it("passes the toonstrip pack validator, image sizes included", async () => {
+  expect(await validatePack(dir)).toEqual({ ok: true, errors: [], warnings: [] });
 });

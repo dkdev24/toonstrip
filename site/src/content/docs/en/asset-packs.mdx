@@ -117,6 +117,9 @@ npx -p @toonstrip/cli toonstrip pack validate ./my-pack
 Checks `pack.json`, every declared file, the NEUTRAL face, and that each backdrop's real
 pixel size matches what `pack.json` claims. It lists every problem, not just the first.
 
+It also warns about a sheet over 400 KB or a backdrop over 200 KB, because strips using it load
+slowly. Add `--strict` to make warnings fail, for example in CI. Images can be PNG or WebP.
+
 <Callout kind="warning">
 A character with faces but no torsos validates today and then renders nothing. Always
 declare at least one torso.

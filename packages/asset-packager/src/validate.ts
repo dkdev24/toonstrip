@@ -14,7 +14,7 @@ import { touches } from "./image.js";
 import { MAX_FRINGE_RATIO } from "./spec.js";
 import type { Diagnostic } from "./diagnostic.js";
 import type { MeasuredBackdrop, MeasuredPart } from "./measure.js";
-import { poseKey, type SourceCharacter, type SourcePack } from "./source.js";
+import { poseKey, stem, type SourceCharacter, type SourcePack } from "./source.js";
 
 export type { Level, Diagnostic } from "./diagnostic.js";
 
@@ -145,8 +145,12 @@ function validateCharacter(
       message: `${label}: filename does not match <kind>-<EMOTION>[@intensity][-variant].png or torso-<pose>[-variant].png, so it was ignored`,
     });
   }
+  const names = parts.map((m) => stem(m.part.file));
+  for (const name of new Set(names.filter((n, i) => names.indexOf(n) !== i))) {
+    out.push({ level: "error", message: `${label}: ${name} exists as both .png and .webp, keep one` });
+  }
   if (parts.length === 0) {
-    out.push({ level: "error", message: `${label}: no pose PNGs found in ${character.dir}` });
+    out.push({ level: "error", message: `${label}: no pose images found in ${character.dir}` });
     return;
   }
 
@@ -262,6 +266,10 @@ export function validateMeasured(measured: MeasuredPack): ValidationReport {
 
   for (const character of source.characters) {
     validateCharacter(character, measured.parts.get(character.id) ?? [], source.spec, diagnostics);
+  }
+  const ids = source.backdrops.map((b) => b.id);
+  for (const id of new Set(ids.filter((b, i) => ids.indexOf(b) !== i))) {
+    diagnostics.push({ level: "error", message: `backdrop "${id}" appears more than once (a .png and a .webp count as one)` });
   }
   for (const backdrop of measured.backdrops) validateBackdrop(backdrop, diagnostics);
 

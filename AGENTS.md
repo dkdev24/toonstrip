@@ -30,6 +30,8 @@ is `SITE_DEV_PLAN.md` and its UI/UX guide `DESIGN.md`.
   the shared rendering logic and drift apart unless a fix is manually ported both ways;
   a `packages/core` fix must also cascade through `@toonstrip/element`/`@toonstrip/astro`
   and into `danielkimdev-astro` — that doc is the checklist for all of it.
+- **Asset pack images go through `toonstrip-pack build`**, which compresses them. Before adding or
+  changing a pack, `toonstrip pack validate <dir> --strict` must pass (sheet 400 KB, backdrop 200 KB).
 - **Publish with `pnpm publish` (from inside the package directory), never plain
   `npm publish`.** This is a pnpm workspace — internal deps use `"workspace:*"`, which
   `pnpm publish` resolves to the real current version before publishing and plain `npm

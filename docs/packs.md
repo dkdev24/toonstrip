@@ -121,10 +121,11 @@ character without the requested pose draws its usual torso.
 
 ## Backdrops
 
-A backdrop is just an id + a PNG. There's no room graph, no implicit
+A backdrop is just an id + an image. Sheets and backdrops may be PNG or WebP;
+`pack.json` names the file, and nothing else depends on the format. There's no room graph, no implicit
 adjacency — a `Panel.backdrop` in a document names one directly. `toonstrip
 pack validate` checks that the declared `width`/`height` in `pack.json`
-actually match the PNG's own dimensions.
+actually match the image's own dimensions.
 
 ## Validating a pack
 
@@ -140,8 +141,10 @@ Checks performed (`packages/cli/src/pack-validate.ts`):
 - `pack.json` exists, is valid JSON, and has `name`/`version`/`license`
 - every declared character's `manifest` and `sheet` files exist
 - every character has at least one `NEUTRAL` face
-- every declared backdrop file exists and its real PNG dimensions match
+- every declared backdrop file exists and its real dimensions match
   `pack.json`
+- a warning, not a failure, for a sheet over 400 KB or a backdrop over 200 KB
+  (`--strict` turns warnings into a failure)
 
 A passing pack prints `OK: <dir> is a valid pack` and exits 0; a failing one
 prints every issue found and exits 1 — fix all of them, `pack validate`

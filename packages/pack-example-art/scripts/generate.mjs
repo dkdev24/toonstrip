@@ -7,7 +7,6 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPack } from "@toonstrip/asset-packager";
-import sharp from "sharp";
 import { BACKDROPS } from "../art/backdrops.mjs";
 import { EXPRESSIONS } from "../art/kit.mjs";
 import { CAST, frame, partCanvas, poseCanvas, poseDecl, raster, svg } from "../art/render.mjs";
@@ -51,12 +50,6 @@ await writeFile(join(source, "source.json"), JSON.stringify({
 const report = await buildPack({ source, out: packed, preview: join(root, "build/joins.png") });
 for (const d of [...report.errors, ...report.warnings]) console.log(`${d.level}: ${d.file ?? ""} ${d.message}`);
 if (!report.ok) process.exit(1);
-// The art is flat colour, so a 256-colour palette is about a quarter of the size and looks the same.
-const images = [...CAST.map((c) => `characters/${c.id}/sheet.png`), ...Object.keys(BACKDROPS).map((id) => `backdrops/${id}.png`)];
-await Promise.all(images.map(async (file) => {
-  const path = join(packed, file);
-  await writeFile(path, await sharp(await readFile(path)).png({ palette: true, quality: 90, dither: 0, effort: 10, compressionLevel: 9 }).toBuffer());
-}));
 // The package keeps its own README and NOTICE.
 for (const part of ["characters", "backdrops", "pack.json"]) {
   await rm(join(target, part), { recursive: true, force: true });

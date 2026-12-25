@@ -4,6 +4,7 @@
  * produces. `pack.json` and the rect tables are outputs, never inputs.
  */
 
+import type { ImageFormat } from "./encode.js";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { comparePartOrder, DEFAULT_SPEC, parsePartName, type AssetImageSpec, type PartKind } from "./spec.js";
@@ -99,7 +100,7 @@ export interface SourceCharacterDecl {
 
 export interface SourceBackdropDecl {
   id: string;
-  /** Defaults to `backdrops/<id>.png`. */
+  /** Defaults to `backdrops/<id>.png`, or `.webp` if that is the file there. */
   file?: string;
 }
 
@@ -111,6 +112,8 @@ export interface SourceJson {
   /** Free text copied into the output `NOTICE` — credit the artist here. */
   attribution?: string;
   spec?: Partial<AssetImageSpec>;
+  /** Image format `build` writes. Defaults to `png`. */
+  format?: ImageFormat;
   characters?: SourceCharacterDecl[];
   backdrops?: SourceBackdropDecl[];
   /** Sheets of whole scenes, any grid shape, several allowed. */
@@ -172,9 +175,9 @@ function directories(dir: string): string[] {
     .sort();
 }
 
-function pngs(dir: string): string[] {
+function images(dir: string): string[] {
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((f) => f.toLowerCase().endsWith(".png")).sort();
+  return readdirSync(dir).filter((f) => /\.(png|webp)$/i.test(f)).sort();
 }
 
 /**
@@ -194,7 +197,7 @@ export function readSource(dir: string): SourcePack {
   const declared = new Map((json.characters ?? []).map((c) => [c.id, c]));
   const ids = json.characters ? json.characters.map((c) => c.id) : directories(charactersDir);
 
-  // A sheet image lives in the tree like any other PNG, so it must not also
+  // A sheet image lives in the tree like any other image, so it must not also
   // be scanned as a pose or discovered as a backdrop of its own.
   const sheetFiles = new Set<string>([
     ...(json.backdropSheets ?? []).map((s) => s.file),
@@ -204,7 +207,7 @@ export function readSource(dir: string): SourcePack {
   const characters: SourceCharacter[] = ids.map((id) => {
     const decl = declared.get(id) ?? { id };
     const charDir = join(charactersDir, id);
-    const files = pngs(charDir).filter((f) => !sheetFiles.has(`characters/${id}/${f}`));
+    const files = images(charDir).filter((f) => !sheetFiles.has(`characters/${id}/${f}`));
     const parts: SourcePart[] = [];
     const unknown: string[] = [];
     for (const file of files) {
@@ -231,11 +234,13 @@ export function readSource(dir: string): SourcePack {
   const backdropsDir = join(dir, "backdrops");
   const backdropDecls: SourceBackdropDecl[] =
     json.backdrops ??
-    pngs(backdropsDir)
+    images(backdropsDir)
       .filter((f) => !sheetFiles.has(`backdrops/${f}`))
-      .map((f) => ({ id: f.replace(/\.png$/i, "") }));
+      .map((f) => ({ id: stem(f) }));
   const backdrops: SourceBackdrop[] = backdropDecls.map((b) => {
-    const file = b.file ?? `backdrops/${b.id}.png`;
+    const png = `backdrops/${b.id}.png`;
+    const webp = `backdrops/${b.id}.webp`;
+    const file = b.file ?? (!existsSync(join(dir, png)) && existsSync(join(dir, webp)) ? webp : png);
     return { id: b.id, file, path: join(dir, file) };
   });
 
@@ -247,7 +252,12 @@ export function readSource(dir: string): SourcePack {
   return { dir, json, spec, characters, backdrops, backdropSheets };
 }
 
+/** A filename without its image extension, so `run.png` and `run.webp` count as one drawing. */
+export function stem(file: string): string {
+  return file.replace(/\.(png|webp)$/i, "");
+}
+
 /** The `poses` key a torso file answers to, or null for a face. */
 export function poseKey(part: SourcePart): string | null {
-  return part.kind === "torso" ? part.file.slice("torso-".length, -".png".length) : null;
+  return part.kind === "torso" ? stem(part.file).slice("torso-".length) : null;
 }

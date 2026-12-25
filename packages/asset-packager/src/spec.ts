@@ -88,15 +88,15 @@ export const MARKER_COLOR = { r: 255, g: 0, b: 255 } as const;
 /** How much of a part may be soft-edged before it reads as a blurry upscale. */
 export const MAX_FRINGE_RATIO = 0.35;
 
-/** Filename form: `<kind>-<EMOTION>[@<intensity>][-<variant>].png`. */
-export const PART_FILENAME = /^(face|torso)-([A-Z0-9]+)(?:@(\d*\.?\d+))?(?:-(\d+))?\.png$/;
+/** Filename form: `<kind>-<EMOTION>[@<intensity>][-<variant>].png` (or `.webp`). */
+export const PART_FILENAME = /^(face|torso)-([A-Z0-9]+)(?:@(\d*\.?\d+))?(?:-(\d+))?\.(?:png|webp)$/;
 
 /**
  * Filename form of a pack's own pose: `torso-<name>[-<variant>].png`, the name
  * in lowercase (`torso-run.png`, `torso-high-five-2.png`). Case is what tells
  * it from the built-in names above.
  */
-export const POSE_FILENAME = /^torso-([a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*)(?:-(\d+))?\.png$/;
+export const POSE_FILENAME = /^torso-([a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*)(?:-(\d+))?\.(?:png|webp)$/;
 
 /** What a named pose carries in the packed `emotion` field, which it has no use for. */
 export const POSE_EMOTION = "POSE";

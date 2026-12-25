@@ -6,9 +6,15 @@
  * dimensions matching what `pack.json` declares. Modeled on grues-in-comic's
  * `art/test/roster.test.ts` gate-2 inventory check.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { loadImage } from "@napi-rs/canvas";
+
+/**
+ * Largest image a page should have to download, in KB. Comic Chat's sheets are
+ * 62 to 131 KB; a sheet of painted art fits as WebP.
+ */
+const MAX_KB = { sheet: 400, backdrop: 200 };
 
 const REQUIRED_EMOTIONS = ["NEUTRAL"];
 
@@ -40,6 +46,17 @@ interface PackJson {
 export interface ValidationResult {
   ok: boolean;
   errors: string[];
+  /** Problems that do not stop the pack from working, such as an image that is slow to load. */
+  warnings: string[];
+}
+
+function checkSize(warnings: string[], label: string, kind: keyof typeof MAX_KB, path: string): void {
+  const kb = Math.round(statSync(path).size / 1024);
+  if (kb <= MAX_KB[kind]) return;
+  warnings.push(
+    `${label}: ${kind} is ${kb} KB, over the ${MAX_KB[kind]} KB guideline, so strips using it load slowly ` +
+      `(toonstrip-pack build compresses images; add --format webp for painted art)`,
+  );
 }
 
 function fail(errors: string[], message: string): void {
@@ -48,17 +65,18 @@ function fail(errors: string[], message: string): void {
 
 export async function validatePack(dir: string): Promise<ValidationResult> {
   const errors: string[] = [];
+  const warnings: string[] = [];
   const packJsonPath = join(dir, "pack.json");
 
   if (!existsSync(packJsonPath)) {
-    return { ok: false, errors: [`${packJsonPath}: pack.json not found`] };
+    return { ok: false, errors: [`${packJsonPath}: pack.json not found`], warnings };
   }
 
   let pack: PackJson;
   try {
     pack = JSON.parse(readFileSync(packJsonPath, "utf8"));
   } catch (err) {
-    return { ok: false, errors: [`${packJsonPath}: invalid JSON (${(err as Error).message})`] };
+    return { ok: false, errors: [`${packJsonPath}: invalid JSON (${(err as Error).message})`], warnings };
   }
 
   for (const field of ["name", "version", "license"] as const) {
@@ -80,6 +98,8 @@ export async function validatePack(dir: string): Promise<ValidationResult> {
     }
     if (!existsSync(sheetPath)) {
       fail(errors, `character "${entry.id}": sheet not found at ${entry.sheet}`);
+    } else {
+      checkSize(warnings, `character "${entry.id}"`, "sheet", sheetPath);
     }
 
     let avatar: PackedAvatar;
@@ -104,6 +124,7 @@ export async function validatePack(dir: string): Promise<ValidationResult> {
       fail(errors, `backdrop "${backdrop.id}": file not found at ${backdrop.file}`);
       continue;
     }
+    checkSize(warnings, `backdrop "${backdrop.id}"`, "backdrop", filePath);
     try {
       const image = await loadImage(filePath);
       const dims = { width: image.width, height: image.height };
@@ -119,5 +140,5 @@ export async function validatePack(dir: string): Promise<ValidationResult> {
     }
   }
 
-  return { ok: errors.length === 0, errors };
+  return { ok: errors.length === 0, errors, warnings };
 }
