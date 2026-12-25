@@ -4,6 +4,15 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
+## 0.17.0 published
+
+**Date:** 2026-12-25
+
+- Nine packages published to npm: schema 0.2.0, core 0.2.0, element 0.1.13, astro 0.1.15, react 0.1.5, vue 0.1.4, cli 0.2.5, asset-packager 0.5.0, pack-example 0.3.0. Every internal dependency resolves to the new versions.
+- Checked in an empty project installed from npm: `toonstrip render` draws the named-poses strip, and a pose the character lacks draws the usual pose with a warning.
+
+---
+
 ## 0.17.0: named poses
 
 **Date:** 2026-12-25 (not published yet)
