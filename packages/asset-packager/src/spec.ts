@@ -9,7 +9,7 @@
  * PNGs only.
  */
 
-import { EMOTION_NAMES, EMOTION_ANGLES } from "@toonstrip/core";
+import { EMOTION_NAMES, EMOTION_ANGLES, NAMED_POSE_ANGLE } from "@toonstrip/core";
 
 /** Part kinds a source directory may contain. */
 export const PART_KINDS = ["face", "torso"] as const;
@@ -91,16 +91,29 @@ export const MAX_FRINGE_RATIO = 0.35;
 /** Filename form: `<kind>-<EMOTION>[@<intensity>][-<variant>].png`. */
 export const PART_FILENAME = /^(face|torso)-([A-Z0-9]+)(?:@(\d*\.?\d+))?(?:-(\d+))?\.png$/;
 
+/**
+ * Filename form of a pack's own pose: `torso-<name>[-<variant>].png`, the name
+ * in lowercase (`torso-run.png`, `torso-high-five-2.png`). Case is what tells
+ * it from the built-in names above.
+ */
+export const POSE_FILENAME = /^torso-([a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*)(?:-(\d+))?\.png$/;
+
+/** What a named pose carries in the packed `emotion` field, which it has no use for. */
+export const POSE_EMOTION = "POSE";
+
 export interface ParsedPartName {
   kind: PartKind;
   emotion: string;
+  /** Set when the part is a pose of the pack's own naming. */
+  pose?: string;
   intensity: number;
   variant: number;
 }
 
-/** Canonical ordering for a character's parts: kind, then emotion, then intensity, then variant. */
+/** Canonical ordering for a character's parts: kind, named poses last, then emotion, then intensity, then variant. */
 export function comparePartOrder(a: ParsedPartName, b: ParsedPartName): number {
-  return a.kind.localeCompare(b.kind) || a.emotion.localeCompare(b.emotion) || a.intensity - b.intensity || a.variant - b.variant;
+  return a.kind.localeCompare(b.kind) || Number(!!a.pose) - Number(!!b.pose) || a.emotion.localeCompare(b.emotion) ||
+    (a.pose ?? "").localeCompare(b.pose ?? "") || a.intensity - b.intensity || a.variant - b.variant;
 }
 
 export function emotionIndex(name: string): number {
@@ -113,6 +126,7 @@ export function isKnownEmotion(name: string): boolean {
 
 /** Runtime wheel angle (or gesture sentinel) for a named emotion. */
 export function angleFor(name: string): number {
+  if (name === POSE_EMOTION) return NAMED_POSE_ANGLE;
   const index = emotionIndex(name);
   return index > 0 ? (EMOTION_ANGLES[index] ?? 0) : 0;
 }
@@ -128,6 +142,10 @@ export function defaultIntensity(name: string): number {
 
 /** Parses a part filename, or returns null if it does not match the spec. */
 export function parsePartName(file: string): ParsedPartName | null {
+  const named = POSE_FILENAME.exec(file);
+  if (named) {
+    return { kind: "torso", emotion: POSE_EMOTION, pose: named[1]!, intensity: 1, variant: Number(named[2] ?? 1) };
+  }
   const match = PART_FILENAME.exec(file);
   if (!match) return null;
   const [, kind, emotion, intensity, variant] = match;

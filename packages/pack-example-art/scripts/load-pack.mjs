@@ -16,4 +16,4 @@ export async function loadPack(dir) {
 
 /** The renderer's own join for one chosen face and torso. */
 export const figureOf = (avatar, face, torso) =>
-  figureFor({ ...avatar, faces: [face], torsos: [torso] }, [], { face: -1, torso: -1 });
+  figureFor({ ...avatar, faces: [face], torsos: [torso] }, [], { face: -1, torso: -1 }, torso.pose);

@@ -18,6 +18,14 @@ const ARMS = {
   SHRUG: { near: ["M-50 -144 Q-84 -92 -112 -124", "open", -140], far: ["M54 -144 Q88 -92 120 -124", "open", -40] },
 };
 
+/** The raincoat without its collar, which goes over the arms. */
+export const COAT = `<path d="M-50 -172 Q-70 -110 -82 -44 Q4 -26 88 -44 Q76 -110 56 -172 Z" fill="${C.coat}" ${O()}/>
+      <path d="M14 -164 Q20 -100 18 -36" fill="none" ${O(4)}/>
+      ${[-134, -101, -68].map((y) => `<circle cx="3" cy="${y}" r="6" fill="${C.ink}"/>`).join("")}
+      <rect x="31" y="-122" width="35" height="38" rx="5" fill="${C.coatD}" ${O(4)}/>
+      <path d="M48.5 -118 l4.4 9.6 9.8 1.4 -7.2 7.3 1.8 10.4 -8.8 -5 -8.8 5 1.8 -10.4 -7.2 -7.3 9.8 -1.4z" fill="${C.star}"/>`;
+export const COLLAR = `<path d="M-66 -172 Q4 -134 74 -172 Q70 -200 4 -200 Q-62 -200 -66 -172Z" fill="${C.coat}" ${O()}/>`;
+
 const arm = ([d, kind, deg]) => {
   const [, x, y] = d.match(/(-?[\d.]+) (-?[\d.]+)$/);
   return hand(kind, x, y, deg, C.frog) + limb(d, C.coat) + (kind === "fist" ? hand(kind, x, y, deg, C.frog) : hand(kind, x, y, deg, C.frog));
@@ -43,12 +51,8 @@ export const frog = {
       <path d="M-28 -52 L-30 -14 M34 -52 L36 -14" ${O(30)}/>
       <path d="M-56 0 Q-58 -36 -32 -38 L-10 -38 Q2 -30 2 0 Z" fill="${C.boot}" ${O()}/><path d="M12 0 L16 -38 L40 -38 Q68 -34 72 0 Z" fill="${C.boot}" ${O()}/>
       ${a.far ? arm(a.far) : ""}
-      <path d="M-50 -172 Q-70 -110 -82 -44 Q4 -26 88 -44 Q76 -110 56 -172 Z" fill="${C.coat}" ${O()}/>
-      <path d="M14 -164 Q20 -100 18 -36" fill="none" ${O(4)}/>
-      ${[-134, -101, -68].map((y) => `<circle cx="3" cy="${y}" r="6" fill="${C.ink}"/>`).join("")}
-      <rect x="31" y="-122" width="35" height="38" rx="5" fill="${C.coatD}" ${O(4)}/>
-      <path d="M48.5 -118 l4.4 9.6 9.8 1.4 -7.2 7.3 1.8 10.4 -8.8 -5 -8.8 5 1.8 -10.4 -7.2 -7.3 9.8 -1.4z" fill="${C.star}"/>
+      ${COAT}
       ${a.near ? arm(a.near) : ""}${a.front ? arm(a.front) : ""}
-      <path d="M-66 -172 Q4 -134 74 -172 Q70 -200 4 -200 Q-62 -200 -66 -172Z" fill="${C.coat}" ${O()}/>`;
+      ${COLLAR}`;
   },
 };

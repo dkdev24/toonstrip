@@ -14,7 +14,7 @@ import { touches } from "./image.js";
 import { MAX_FRINGE_RATIO } from "./spec.js";
 import type { Diagnostic } from "./diagnostic.js";
 import type { MeasuredBackdrop, MeasuredPart } from "./measure.js";
-import type { SourceCharacter, SourcePack } from "./source.js";
+import { poseKey, type SourceCharacter, type SourcePack } from "./source.js";
 
 export type { Level, Diagnostic } from "./diagnostic.js";
 
@@ -39,11 +39,12 @@ function validatePart(measured: MeasuredPart, spec: SourcePack["spec"], out: Dia
   const file = part.origin ? `${part.file} (${part.origin})` : part.file;
   const kind: PartKind = part.kind;
 
-  if (!isKnownEmotion(part.emotion)) {
+  if (!part.pose && !isKnownEmotion(part.emotion)) {
     out.push({
       level: "error",
       file,
-      message: `unknown emotion "${part.emotion}" — must be one of: ${EMOTION_LIST.join(", ")}`,
+      message: `unknown emotion "${part.emotion}" — must be one of: ${EMOTION_LIST.join(", ")}. ` +
+        `For a pose of your own, use a lowercase torso name such as torso-run.png`,
     });
   }
   if (!(part.intensity >= 0 && part.intensity <= 1)) {
@@ -84,7 +85,8 @@ function validatePart(measured: MeasuredPart, spec: SourcePack["spec"], out: Dia
 
   const fill = box.width / measured.raster.width;
   const window = FILL_WINDOW[kind];
-  if (fill < window.min || fill > window.max) {
+  // How wide a pose is says nothing about proportion once it runs or lies down.
+  if (!part.pose && (fill < window.min || fill > window.max)) {
     out.push({
       level: "warning",
       file,
@@ -117,7 +119,7 @@ function validatePart(measured: MeasuredPart, spec: SourcePack["spec"], out: Dia
   if (kind === "face" && edge.top) {
     out.push({ level: "warning", file, message: `head is clipped at the top of the canvas` });
   }
-  if (kind === "torso" && !edge.bottom) {
+  if (kind === "torso" && !part.pose && !edge.bottom) {
     const gap = measured.raster.height - (box.y + box.height);
     out.push({
       level: "warning",
@@ -140,7 +142,7 @@ function validateCharacter(
     out.push({
       level: "warning",
       file: `${character.id}/${file}`,
-      message: `${label}: filename does not match <kind>-<EMOTION>[@intensity][-variant].png, so it was ignored`,
+      message: `${label}: filename does not match <kind>-<EMOTION>[@intensity][-variant].png or torso-<pose>[-variant].png, so it was ignored`,
     });
   }
   if (parts.length === 0) {
@@ -179,6 +181,26 @@ function validateCharacter(
           `${label}: anchors.${kind} (${anchor.x}, ${anchor.y}) is outside the ${edge}x${edge} ` +
           `input canvas — anchors are in input-canvas pixels`,
       });
+    }
+  }
+
+  for (const [key, decl] of Object.entries(character.poses ?? {})) {
+    const measured = parts.find((m) => poseKey(m.part) === key);
+    const error = (message: string) => out.push({ level: "error", message: `${label}: poses.${key} ${message}` });
+    if (!measured) {
+      error(`has no torso-${key}.png to describe`);
+      continue;
+    }
+    const { neck, headTilt, lift } = decl;
+    const edge = measured.native.width;
+    if (neck && !(neck.x >= 0 && neck.y >= 0 && neck.x <= edge && neck.y <= edge)) {
+      error(`puts the neck at (${neck.x}, ${neck.y}), outside its ${edge}x${edge} input canvas`);
+    }
+    if (!measured.part.pose && (headTilt !== undefined || lift !== undefined)) {
+      error(`sets headTilt or lift, which only a named pose (torso-run.png) can have`);
+    }
+    if (![headTilt ?? 0, lift ?? 0].every(Number.isFinite) || (lift ?? 0) < 0) {
+      error(`needs headTilt in degrees and lift as pixels off the ground, 0 or more`);
     }
   }
 

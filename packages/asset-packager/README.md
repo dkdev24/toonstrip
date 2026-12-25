@@ -97,7 +97,8 @@ order:
    the top-centre of its.
 
 The join is derived once per character from its **NEUTRAL** pose and reused for
-every other pose, so keep the head and body in the same place across poses and
+every other pose (except a named pose such as `torso-run.png`, which can declare
+its own neck under `poses`), so keep the head and body in the same place across poses and
 change only the expression or the arms.
 
 A wrong join still produces a *valid* pack, which is what `--preview` is for:

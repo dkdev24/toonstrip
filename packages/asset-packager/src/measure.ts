@@ -14,7 +14,7 @@ export interface MeasuredPart {
   part: SourcePart;
   /** Input canvas size, before the rescale to `spec.cell`. */
   native: { width: number; height: number };
-  /** The art at cell size, markers erased. */
+  /** The art at cell size (a named pose: at the character's scale), markers erased. */
   raster: Raster;
   /** Tight box around the art, in cell coordinates. Null when the file is blank. */
   box: Box | null;
@@ -36,16 +36,25 @@ function clone(raster: Raster): Raster {
   return { width: raster.width, height: raster.height, data: new Uint8ClampedArray(raster.data) };
 }
 
-export async function measurePart(part: SourcePart, spec: AssetImageSpec): Promise<MeasuredPart> {
+/**
+ * `referenceEdge` is the input edge of the character's NEUTRAL torso, given for
+ * a named pose only. A running figure is wider than a standing one, so its
+ * canvas may be larger; it is scaled by the reference's factor rather than to
+ * `spec.cell`, which keeps the character one size in every pose.
+ */
+export async function measurePart(
+  part: SourcePart, spec: AssetImageSpec, referenceEdge?: number,
+): Promise<MeasuredPart> {
   // A sheet cell arrives already sliced, keyed and squared; a per-pose part is
   // decoded from its own file. Everything after this point is identical.
   const nativeRaster = part.image ? clone(part.image) : await readPng(part.path);
   const native = { width: nativeRaster.width, height: nativeRaster.height };
   const marker = takeMarker(nativeRaster);
 
-  const scaleX = spec.cell / native.width;
-  const scaleY = spec.cell / native.height;
-  const cellRaster = resizeRaster(nativeRaster, spec.cell);
+  const edge = referenceEdge ? Math.max(1, Math.round((native.width * spec.cell) / referenceEdge)) : spec.cell;
+  const scaleX = edge / native.width;
+  const scaleY = edge / native.height;
+  const cellRaster = resizeRaster(nativeRaster, edge);
 
   const box = alphaBox(cellRaster);
   return {

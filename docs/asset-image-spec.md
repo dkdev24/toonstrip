@@ -59,6 +59,20 @@ Torsos (gestures, plus neutral):
 `NEUTRAL`, `WAVE`, `POINTOTHER`, `POINTSELF`, `DOUBLEPOINT`, `SHRUG`,
 `3QRWALK`, `SIDEWALK`, `3QFWALK`
 
+### Poses of your own
+
+A **lowercase** torso name is a pose of the pack's own: `torso-run.png`,
+`torso-high-five.png`, with an optional variant (`torso-run-2.png`). Documents
+ask for it by that name. Such a file differs from the rest in three ways:
+
+- it may stop above the bottom edge and fill any width of its canvas;
+- its canvas may be larger than the others'. It is scaled by the same factor as
+  `torso-NEUTRAL.png`, so draw the character the same size in both;
+- it says where its own neck is, with a marker pixel (§5) or in `source.json`
+  (§6). Without either, it uses the NEUTRAL neck.
+
+It has to be a file of its own; sheet cells cannot hold one.
+
 Required minimum: **`face-NEUTRAL.png` and `torso-NEUTRAL.png`**. Everything
 else falls back to NEUTRAL, so a one-pose character renders — it just always
 wears the same expression (the packager warns about that).
@@ -143,7 +157,8 @@ canvas space for every other pose of that kind. So across a character's files:
 - the body stays the same size and in the same place in the torso canvas —
   gestures change the arms, not where the neck is.
 
-A raised arm moves a torso's alpha bounding box; it must not move its neck.
+A raised arm moves a torso's alpha bounding box; it must not move its neck,
+unless `poses` in `source.json` says where the neck went (§6).
 Keeping the body still is what makes that safe.
 
 ## 5. Marking the join explicitly
@@ -154,8 +169,8 @@ shoulder — mark the join instead. Two ways, both beating the convention:
 1. **A marker pixel.** A single fully opaque magenta pixel (`#ff00ff`, alpha
    255) at the join point: the chin on a face, the neck line on a torso. The
    packager finds it, uses it, and erases it before packing, so it never
-   reaches the sheet. Draw it only on the NEUTRAL pose — that is the one
-   the join is read from. (A marker larger than a dot earns a warning; it is
+   reaches the sheet. Draw it only on the NEUTRAL pose, the one the
+   join is read from, and on named poses, which each have their own. (A marker larger than a dot earns a warning; it is
    averaged to its centroid.)
 
 2. **An anchor in `source.json`**, in input-canvas pixels, which wins over
@@ -205,14 +220,25 @@ Spec knobs:
 
 Per character: `name`, `type` (`COMPLEX`), `torsoFirst` (draw the torso over the
 face's collar instead of under it), `anchors`, `joinOverlap`, `faceScale`
-(overrides the pack's default for this one character).
+(overrides the pack's default for this one character), and `poses`, which
+describes single torso files by the name between `torso-` and `.png`:
+
+```json
+"poses": {
+  "run": { "neck": { "x": 590, "y": 410 }, "headTilt": 6, "lift": 40 },
+  "WAVE": { "neck": { "x": 520, "y": 96 } }
+}
+```
+
+`neck` and `lift` are in that file's own pixels, `headTilt` in degrees
+clockwise. `headTilt` and `lift` are for named poses only.
 
 ## 7. Errors vs warnings
 
 An **error** means the pack cannot be built: unreadable file, non-square canvas,
 undersized canvas, opaque background, blank image, unknown emotion name,
-intensity outside 0–1, missing NEUTRAL, missing backdrop file, an anchor outside
-the canvas.
+intensity outside 0–1, missing NEUTRAL, missing backdrop file, an anchor or neck
+outside the canvas, a `poses` entry with no file.
 
 A **warning** means it builds and renders but probably looks wrong: fill outside
 the window, soft edges, clipping, a floating torso, a single face pose,

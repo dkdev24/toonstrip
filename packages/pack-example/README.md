@@ -2,11 +2,16 @@
 
 A small, wholly original toonstrip asset pack, drawn entirely from code (no
 image model): Pip the frog (`pip`), Dori the owl (`dori`) and the station cat
-(`station-cat`), each with nine faces and seven torsos, plus seven backdrops:
+(`station-cat`), each with nine faces, seven resting torsos and ten poses, plus seven backdrops:
 `meadow`, `ticket-office`, `umbrella-wall`, `station-night`, `platform-bench`,
 `office-window` and `plain-wall`. It also proves the toonstrip pack contract
 isn't coupled to `@toonstrip/pack-comic-chat`'s decoded-Comic-Chat origin.
 Zero runtime dependencies.
+
+Poses a document can ask for: `wave`, `point`, `shrug`, `point-self`,
+`double-point`, `walk`, `run`, `jump`, `sit`, `think`, `cheer`, `high-five`,
+`punch`, `hurt`, `fallen`. All but the first three need `@toonstrip/schema` and
+`@toonstrip/core` 0.2.0 or later.
 
 Part of [toonstrip](https://github.com/dkdev24/toonstrip), a
 framework-embeddable comic-strip renderer. Docs, playground, and

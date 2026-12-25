@@ -8,7 +8,7 @@
 
 import type { Body, CameraPreset, Line, Panel } from "@toonstrip/schema";
 import { drawFigure, figureFor, newCycle, type Cast, type Figure, type PoseCycle } from "./figure.js";
-import type { EmotionOption } from "./emotion.js";
+import { gestureAngle, type EmotionOption } from "./emotion.js";
 import { balloonFont, COMIC_FONT_FAMILY, drawBalloon, measureBalloon, type BalloonBox } from "./balloon.js";
 import { layoutBalloons, type BalloonInput, type Rect } from "./balloon-layout.js";
 import { UNIT } from "./layout.js";
@@ -110,13 +110,6 @@ export interface RenderOptions {
   cycles?: Map<string, PoseCycle>;
 }
 
-/** A gesture sentinel angle per {@link Body.pose} value — outside the emotion wheel's metric. */
-const GESTURE_ANGLE: Record<NonNullable<Body["pose"]>, number> = {
-  wave: 1001,
-  point: 1002,
-  shrug: 1005,
-};
-
 /**
  * The priority-ordered emotion options a body's pose selection reads. A
  * gesture (if present) is offered first — it only ever resolves a torso —
@@ -125,7 +118,8 @@ const GESTURE_ANGLE: Record<NonNullable<Body["pose"]>, number> = {
  */
 function emotionOptionsFor(body: Body): EmotionOption[] {
   const options: EmotionOption[] = [{ ...body.emotion, priority: 1 }];
-  if (body.pose) options.unshift({ angle: GESTURE_ANGLE[body.pose], intensity: 1, priority: 2 });
+  const angle = body.pose === undefined ? undefined : gestureAngle(body.pose);
+  if (angle !== undefined) options.unshift({ angle, intensity: 1, priority: 2 });
   return options;
 }
 
@@ -215,12 +209,14 @@ export function applyHeadroom(placed: PlacedBody[], height: number): void {
   const minHeadTop = height * BALLOON_HEADROOM;
   const headCap = height * MAX_HEAD_HEIGHT;
   for (const item of placed) {
-    if (item.y >= minHeadTop) continue;
-    item.y = minHeadTop;
-    const head = item.figure.headHeight * item.scale;
+    const box = headBox(item.figure);
+    if (item.y + box.top * item.scale >= minHeadTop) continue;
+    item.y = minHeadTop - box.top * item.scale;
+    const head = box.height * item.scale;
     if (head <= headCap) continue;
     const centre = item.x + (item.figure.width * item.scale) / 2;
     item.scale *= headCap / head;
+    item.y = minHeadTop - box.top * item.scale;
     item.x = centre - (item.figure.width * item.scale) / 2;
   }
 }
@@ -267,8 +263,8 @@ export function layoutAvatars(
     placed.push({
       speaker: body.character, figure, scale, x,
       y: shot.headTop === undefined
-        ? height - figure.height * scale * shot.reveal
-        : height * shot.headTop,
+        ? height - (figure.height + (figure.posed?.lift ?? 0)) * scale * shot.reveal
+        : height * shot.headTop - headBox(figure).top * scale,
       mirror: flip[i]!,
     });
     x += w + margin;
@@ -296,7 +292,7 @@ export function selectFigures(
     if (!isSpeaker(body, panel.speakers)) continue;
     const avatar = cast.manifest.cast[body.character];
     if (!avatar || !cast.sheets.get(body.character)) continue;
-    const figure = figureFor(avatar, emotionOptionsFor(body), cycleFor(cycles, body.character));
+    const figure = figureFor(avatar, emotionOptionsFor(body), cycleFor(cycles, body.character), body.pose);
     if (figure) bodies.push({ body, figure });
   }
   return bodies;
@@ -311,6 +307,12 @@ function cycleFor(cycles: Map<string, PoseCycle>, character: string): PoseCycle 
   return cycle;
 }
 
+/** The head's own band, from the figure's top. A resting figure's head starts there; a posed one's may not. */
+function headBox(figure: Figure): { top: number; height: number } {
+  const top = figure.posed?.headTop ?? 0;
+  return { top, height: figure.headHeight - top };
+}
+
 export function fit(
   figure: Figure, height: number, fill: number,
   widthCap = Infinity, headFill?: number,
@@ -318,8 +320,8 @@ export function fit(
   // `headFill` replaces the body term rather than joining it as another
   // clamp: it is a different way of asking for the same thing.
   const wanted = headFill === undefined
-    ? (height * fill) / figure.height
-    : (height * headFill) / figure.headHeight;
+    ? (height * fill) / (figure.posed?.standingHeight ?? figure.height)
+    : (height * headFill) / headBox(figure).height;
   return Math.min(wanted, MAX_SCALE, widthCap / figure.width);
 }
 
@@ -481,16 +483,18 @@ function headGeometry(placed: ReadonlyArray<PlacedBody>, scale = 1): HeadGeometr
     // the balloon tail must follow it or it would point at the back of the head.
     const faceX = item.mirror ? item.figure.width - item.figure.faceX : item.figure.faceX;
     const ax = item.x + faceX * item.scale;
-    const headH = item.figure.headHeight * item.scale;
+    const head = headBox(item.figure);
+    const headTop = item.y + head.top * item.scale;
+    const headH = head.height * item.scale;
     anchors.set(item.speaker, {
       x: ax,
       // The crown anchor, used by *thought* balloons. Depth is a capped
       // fraction of head height so the cap stays in the hairline at any
       // scale — a speech tail does not use this, it lands via {@link headEdgeTip}.
-      y: item.y + Math.min(headH * 0.2, 16 * scale),
+      y: headTop + Math.min(headH * 0.2, 16 * scale),
     });
     const halfW = headH * 0.44;
-    const box = { left: ax - halfW, right: ax + halfW, top: item.y, bottom: item.y + headH };
+    const box = { left: ax - halfW, right: ax + halfW, top: headTop, bottom: headTop + headH };
     faceBox.set(item.speaker, box);
     faces.push(box);
   }

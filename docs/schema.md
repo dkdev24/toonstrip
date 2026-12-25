@@ -29,7 +29,7 @@ type CameraPreset =
 interface Body {
   character: string;                              // an id an active asset pack resolves
   emotion: { angle: number; intensity: number };   // required — see "Emotion" below
-  pose?: "wave" | "point" | "shrug";               // optional gesture
+  pose?: string;                                   // optional — a gesture or a pack's own pose name
   requested?: boolean;                             // stage even if silent (default true if it has a line)
 }
 
@@ -60,9 +60,12 @@ reasonable starting points:
 | Sad | `Math.PI` | `0.4`–`1` |
 
 Packs are free to declare faces at any angle; the renderer picks the closest
-one it has. `pose` is a separate, coarser channel — a gesture sentinel
-(`wave`/`point`/`shrug`) that claims the torso independently of the face's
-emotion, so a character can wave while looking sad.
+one it has. `pose` is a separate, coarser channel that claims the
+torso independently of the face's emotion, so a character can wave while
+looking sad. It is either a built-in gesture (`wave`, `point`, `point-self`,
+`double-point`, `shrug`) or a name the character's pack ships (`run`, `sit`).
+A pose the character lacks is not an error: its usual torso is drawn, and the
+element and the CLI warn about it (`missingPoses` in `@toonstrip/core`).
 
 ## Validating a document
 

@@ -17,7 +17,7 @@ import mixedPacks from "../../strips/ko/mixed-packs.json";
 | 팩 | npm | name | 구성 |
 |---|---|---|---|
 | Comic Chat | `@toonstrip/pack-comic-chat` | `comic-chat` | 캐릭터 15종, 배경 3종. 원작 Microsoft Comic Chat 아트, MIT. |
-| Example | `@toonstrip/pack-example` | `example` | 캐릭터 3종(`pip`, `dori`, `station-cat`), 배경 7종(`meadow`, `ticket-office`, `umbrella-wall`, `station-night`, `platform-bench`, `office-window`, `plain-wall`). 코드로 그린 자체 제작 아트, MIT. |
+| Example | `@toonstrip/pack-example` | `example` | 캐릭터 3종(`pip`, `dori`, `station-cat`), 캐릭터마다 [고유 포즈](/docs/emotions-and-poses/#팩이-추가하는-포즈) 10종, 배경 7종(`meadow`, `ticket-office`, `umbrella-wall`, `station-night`, `platform-bench`, `office-window`, `plain-wall`). 코드로 그린 자체 제작 아트, MIT. |
 
 <CodeAndStrip doc={pip} packs={["example"]} title="example 팩" layout="side" />
 
@@ -91,19 +91,23 @@ interface PackedPart {
   kind: "face" | "torso" | "body";
   index: number;
   emotion: string;         // "NEUTRAL", "HAPPY", … or a gesture name
-  angle: number;           // wheel angle, or 1001 wave / 1002 point / 1005 shrug
+  angle: number;           // wheel angle, or a gesture's fixed value, see below
   intensity: number;
   cx: number; cy: number;  // neck socket
   cxDelta: number; cyDelta: number;
   x: number;               // where a balloon tail attaches
   figure: { x: number; y: number; width: number; height: number };
   aura: { x: number; y: number; width: number; height: number } | null;
+  pose?: string;           // torsos: your own pose name, e.g. "run" (angle is then 1000)
+  headTilt?: number;       // named poses: radians the head turns about the neck
+  lift?: number;           // named poses: height off the ground, in sheet pixels
 }
 ```
 
 최소 요건은 `emotion: "NEUTRAL"`인 얼굴 하나와 몸통 하나입니다. 제스처는 특정 각도값을
-가진 몸통으로 표현됩니다(`1001` wave, `1002` point, `1005` shrug). 직접 그린 만큼만
-지원하면 됩니다.
+가진 몸통으로 표현됩니다(`1001` wave, `1002` point, `1003` point-self, `1004` double-point,
+`1005` shrug). 직접 그린 만큼만 지원하면 됩니다. 직접 이름 붙인 포즈는 `pose`에 이름을, `angle`에
+`1000`을 넣은 몸통이며, 문서에서는 그 이름으로 부릅니다.
 
 ## 검증하기
 

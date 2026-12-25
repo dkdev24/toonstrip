@@ -4,7 +4,7 @@
   "torsoFirst": true,
   "sheet": "sheet.png",
   "sheetWidth": 1024,
-  "sheetHeight": 1654,
+  "sheetHeight": 3459,
   "faces": [
     {
       "kind": "face",
@@ -311,6 +311,217 @@
         "height": 339
       },
       "aura": null
+    },
+    {
+      "kind": "torso",
+      "index": 7,
+      "emotion": "POSE",
+      "angle": 1000,
+      "intensity": 1,
+      "cx": 221,
+      "cy": 121,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 221,
+      "figure": {
+        "x": 0,
+        "y": 2073,
+        "width": 439,
+        "height": 384
+      },
+      "aura": null,
+      "pose": "cheer"
+    },
+    {
+      "kind": "torso",
+      "index": 8,
+      "emotion": "POSE",
+      "angle": 1000,
+      "intensity": 1,
+      "cx": 57,
+      "cy": 189,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 57,
+      "figure": {
+        "x": 441,
+        "y": 2073,
+        "width": 442,
+        "height": 347
+      },
+      "aura": null,
+      "pose": "fallen",
+      "headTilt": -1.3962634015954636
+    },
+    {
+      "kind": "torso",
+      "index": 9,
+      "emotion": "POSE",
+      "angle": 1000,
+      "intensity": 1,
+      "cx": 164,
+      "cy": 84,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 164,
+      "figure": {
+        "x": 0,
+        "y": 2459,
+        "width": 418,
+        "height": 346
+      },
+      "aura": null,
+      "pose": "high-five",
+      "headTilt": -0.05235987755982988
+    },
+    {
+      "kind": "torso",
+      "index": 10,
+      "emotion": "POSE",
+      "angle": 1000,
+      "intensity": 1,
+      "cx": 110,
+      "cy": 133,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 110,
+      "figure": {
+        "x": 450,
+        "y": 1656,
+        "width": 397,
+        "height": 395
+      },
+      "aura": null,
+      "pose": "hurt",
+      "headTilt": -0.5235987755982988,
+      "lift": 9
+    },
+    {
+      "kind": "torso",
+      "index": 11,
+      "emotion": "POSE",
+      "angle": 1000,
+      "intensity": 1,
+      "cx": 212,
+      "cy": 149,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 212,
+      "figure": {
+        "x": 0,
+        "y": 1656,
+        "width": 448,
+        "height": 415
+      },
+      "aura": null,
+      "pose": "jump",
+      "headTilt": -0.06981317007977318,
+      "lift": 115
+    },
+    {
+      "kind": "torso",
+      "index": 12,
+      "emotion": "POSE",
+      "angle": 1000,
+      "intensity": 1,
+      "cx": 205,
+      "cy": 61,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 205,
+      "figure": {
+        "x": 0,
+        "y": 2807,
+        "width": 472,
+        "height": 333
+      },
+      "aura": null,
+      "pose": "punch",
+      "headTilt": 0.03490658503988659
+    },
+    {
+      "kind": "torso",
+      "index": 13,
+      "emotion": "POSE",
+      "angle": 1000,
+      "intensity": 1,
+      "cx": 251,
+      "cy": 66,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 251,
+      "figure": {
+        "x": 0,
+        "y": 3142,
+        "width": 454,
+        "height": 317
+      },
+      "aura": null,
+      "pose": "run",
+      "headTilt": 0.10471975511965977,
+      "lift": 25
+    },
+    {
+      "kind": "torso",
+      "index": 14,
+      "emotion": "POSE",
+      "angle": 1000,
+      "intensity": 1,
+      "cx": 197,
+      "cy": 55,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 197,
+      "figure": {
+        "x": 456,
+        "y": 3142,
+        "width": 375,
+        "height": 291
+      },
+      "aura": null,
+      "pose": "sit"
+    },
+    {
+      "kind": "torso",
+      "index": 15,
+      "emotion": "POSE",
+      "angle": 1000,
+      "intensity": 1,
+      "cx": 138,
+      "cy": 55,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 138,
+      "figure": {
+        "x": 474,
+        "y": 2807,
+        "width": 274,
+        "height": 318
+      },
+      "aura": null,
+      "pose": "think",
+      "headTilt": 0.08726646259971647
+    },
+    {
+      "kind": "torso",
+      "index": 16,
+      "emotion": "POSE",
+      "angle": 1000,
+      "intensity": 1,
+      "cx": 196,
+      "cy": 56,
+      "cxDelta": 0,
+      "cyDelta": 0,
+      "x": 196,
+      "figure": {
+        "x": 420,
+        "y": 2459,
+        "width": 362,
+        "height": 334
+      },
+      "aura": null,
+      "pose": "walk",
+      "headTilt": 0.017453292519943295
     }
   ],
   "bodies": []

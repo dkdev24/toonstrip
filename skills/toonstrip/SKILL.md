@@ -33,7 +33,7 @@ type CameraPreset =
 interface Body {
   character: string;                              // a character id the pack declares
   emotion: { angle: number; intensity: number };   // REQUIRED — see "Emotion wheel" below
-  pose?: "wave" | "point" | "shrug";               // optional gesture, independent of emotion
+  pose?: string;                                   // optional gesture or pack pose, independent of emotion
   requested?: boolean;                             // stage even if silent (default: true if it has a line)
 }
 
@@ -70,8 +70,11 @@ but hitting one of these named points exactly is the reliable way to get a speci
 predictable expression instead of an interpolated guess.
 
 `pose` is a separate, coarser channel from emotion: a character can be `"wave"`-ing
-while `SAD`. Only three gestures are exposed at the document level: `"wave"`,
-`"point"`, `"shrug"`. Omit `pose` for a character who is just standing.
+while `SAD`. `"wave"`, `"point"` and `"shrug"` work in every version;
+`"point-self"`, `"double-point"` and a pack's own names need `@toonstrip/schema` and
+`@toonstrip/core` 0.2.0 or later. The example pack (`pip`, `dori`, `station-cat`) adds `walk`, `run`, `jump`,
+`sit`, `think`, `cheer`, `high-five`, `punch`, `hurt` and `fallen`; the Comic Chat pack
+adds none. A pose the character lacks draws the usual torso and logs a warning. Omit `pose` for a character who is just standing.
 
 ## Default pack: `@toonstrip/pack-comic-chat`
 
@@ -203,6 +206,7 @@ Filenames are the contract; the emotion must be one of the exact names below:
 ```
 characters/<id>/face-<EMOTION>.png     NEUTRAL HAPPY COY BORED SCARED SAD ANGRY SHOUT LAUGH
 characters/<id>/torso-<EMOTION>.png    NEUTRAL WAVE POINTOTHER POINTSELF DOUBLEPOINT SHRUG
+characters/<id>/torso-<pose>.png       your own pose, lowercase: torso-run.png -> "pose": "run"
 backdrops/<id>.png
 ```
 

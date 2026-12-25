@@ -39,7 +39,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "Panel.speakers": "Balloons, in draw order: the caption first, then each speaking body.",
   "Body.character": "Id of a character declared by a registered pack.",
   "Body.emotion": "Point on the emotion wheel that picks the face.",
-  "Body.pose": "Gesture that claims the torso independently of the face.",
+  "Body.pose": "Pose that claims the torso independently of the face: a built-in gesture (wave, point, shrug, point-self, double-point) or any name the character's pack ships. A pose the character lacks draws its usual torso.",
   "Body.requested": "Keep the body on stage even when it has no line this panel. Defaults to true for bodies with a line.",
   "Emotion.angle": "Radians around the wheel. 0 is HAPPY; each named emotion is π/4 further.",
   "Emotion.intensity": "0 to 1. 0 is NEUTRAL regardless of angle.",

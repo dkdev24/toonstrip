@@ -1,6 +1,6 @@
 ---
 title: Emotions and poses
-description: The emotion wheel, rendered face by face, and the three gestures that claim the torso.
+description: The emotion wheel, rendered face by face, and the gestures and named poses that claim the torso.
 order: 3
 section: Authoring
 ---
@@ -9,6 +9,7 @@ import Callout from "../../../components/site/Callout.astro";
 import emotions from "../../strips/emotions.json";
 import intensity from "../../strips/intensity.json";
 import poses from "../../strips/poses.json";
+import namedPoses from "../../strips/named-poses.json";
 
 A body's `emotion` is a point on a wheel: `angle` in radians, `intensity` from 0 to 1. The
 renderer finds the nearest face the character's pack declares and draws that. Because it is
@@ -47,20 +48,40 @@ are the same face. Think of intensity 0 as the centre of the wheel.
 
 ## Poses
 
-`pose` is a separate channel from emotion. It claims the **torso** with a gesture while
-`emotion` still picks the **face**, so a character can wave while looking sad. Three
-gestures exist: `wave`, `point`, `shrug`. A pack supports a gesture by declaring a torso
-for it; the default pack supports all three for every character.
+`pose` is a separate channel from emotion. It claims the **torso** while `emotion` still
+picks the **face**, so a character can wave while looking sad.
 
-<CodeAndStrip doc={poses} title="The three gestures" collapse />
+Five gestures have the same name in every pack: `wave`, `point`, `shrug`, `point-self` and
+`double-point`. In the default pack every character has `wave`, `point` and `point-self`;
+only `dan` and `tongtyed` can `shrug`, and nobody has `double-point`.
+
+<CodeAndStrip doc={poses} title="Three gestures" collapse />
+
+### Poses a pack adds
+
+A pack can also ship poses under names of its own, and `pose` takes any of them. The example
+pack has `walk`, `run`, `jump`, `sit`, `think`, `cheer`, `high-five`, `punch`, `hurt` and
+`fallen` for all three characters. [Building a pack](/docs/asset-packager/#poses-of-your-own)
+shows how to add one.
+
+<CodeAndStrip doc={namedPoses} packs={["example"]} title="Poses from the example pack" collapse />
+
+A pose the character does not have is not an error. The usual torso is drawn, and the browser
+console (or `toonstrip render`) names the character and the missing pose, so a typo is easy
+to find.
+
+<Callout>
+Named poses need `@toonstrip/schema` 0.2.0 and `@toonstrip/core` 0.2.0 or later. Earlier
+versions reject a document that uses any `pose` other than `wave`, `point` or `shrug`.
+</Callout>
 
 ## How selection works
 
 Each character has faces and torsos as separate sprites. Per panel, the renderer:
 
 1. Picks the nearest face to the body's emotion point.
-2. Picks a torso: the pose's gesture torso if a pose is set, otherwise the torso nearest
-   the emotion.
+2. Picks a torso: the one drawn for the pose if a pose is set and the character has it,
+   otherwise a NEUTRAL one.
 3. Cycles through equally good candidates across panels, so a character repeated in three
    panels does not show the identical drawing three times.
 

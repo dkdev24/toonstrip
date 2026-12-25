@@ -6,7 +6,7 @@
  * machinery stripped out: a `ComicStripDocument` here is authored data handed
  * over whole, not a stream of panels a game emits (dev plan §0's non-goals).
  */
-import { BALLOON_FONT, type Cast, copyCycles, layoutStrip, type PoseCycle, renderPanel, selectFigures, TITLE_FONT } from "@toonstrip/core";
+import { BALLOON_FONT, type Cast, copyCycles, layoutStrip, missingPoses, type PoseCycle, renderPanel, selectFigures, TITLE_FONT } from "@toonstrip/core";
 import { validateDocument, type ComicStripDocument, type Panel } from "@toonstrip/schema";
 import { describePanel } from "./describe.js";
 import { loadCastFromPacks } from "./load-pack.js";
@@ -165,6 +165,9 @@ export class ComicStripElement extends ElementBase {
     await ensureFonts(textOf(this.#doc));
     if (token !== this.#buildToken) return;
     this.#cast = cast;
+    for (const { character, pose } of missingPoses(this.#doc, cast.manifest)) {
+      console.warn(`comic-strip: "${character}" has no "${pose}" pose, drawing the usual one instead`);
+    }
 
     // Body selection happens once, in document order, and is frozen per panel
     // so a resize repaint reproduces the same figures rather than re-rolling

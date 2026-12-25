@@ -51,6 +51,9 @@ if (command === "pack" && subcommand === "validate") {
   })
     .then((result) => {
       writeFileSync(out, result.png);
+      for (const { character, pose } of result.missingPoses) {
+        console.warn(`warning: "${character}" has no "${pose}" pose, drew the usual one instead`);
+      }
       console.log(`wrote ${out} (${result.width}×${result.height}, ${result.columns} column${result.columns === 1 ? "" : "s"})`);
     })
     .catch((err: Error) => {

@@ -1,6 +1,6 @@
 ---
 title: 감정과 포즈
-description: 얼굴별로 렌더링되는 감정 휠과, 몸통을 담당하는 세 가지 제스처를 설명합니다.
+description: 얼굴별로 렌더링되는 감정 휠과, 몸통을 담당하는 제스처와 팩 고유 포즈를 설명합니다.
 order: 3
 section: Authoring
 ---
@@ -9,6 +9,7 @@ import Callout from "../../../components/site/Callout.astro";
 import emotions from "../../strips/emotions.json";
 import intensity from "../../strips/intensity.json";
 import poses from "../../strips/poses.json";
+import namedPoses from "../../strips/ko/named-poses.json";
 
 인물의 `emotion`은 휠 위의 좌표입니다. `angle`은 라디안 단위이고, `intensity`는 0부터
 1까지입니다. 렌더러는 캐릭터가 속한 팩에 선언된 얼굴 중 가장 가까운 것을 찾아 그립니다.
@@ -49,12 +50,31 @@ NEUTRAL은 HAPPY와 같은 각도를 공유합니다. `{ angle: 0, intensity: 0 
 
 ## 포즈
 
-`pose`는 emotion과 별개의 채널입니다. emotion이 **얼굴**을 정하는 동안 pose는 제스처로
-**몸통**을 담당하므로, 슬픈 표정을 지으면서 손을 흔드는 캐릭터도 표현할 수 있습니다. 제스처는
-`wave`, `point`, `shrug` 세 가지이며, 팩은 해당 제스처용 몸통을 선언함으로써 이를
-지원합니다. 기본 팩은 모든 캐릭터에 대해 세 제스처를 전부 지원합니다.
+`pose`는 emotion과 별개의 채널입니다. emotion이 **얼굴**을 정하는 동안 pose는 **몸통**을
+담당하므로, 슬픈 표정을 지으면서 손을 흔드는 캐릭터도 표현할 수 있습니다.
+
+`wave`, `point`, `shrug`, `point-self`, `double-point` 다섯 가지 제스처는 모든 팩에서 같은
+이름을 씁니다. 기본 팩의 캐릭터는 모두 `wave`, `point`, `point-self`를 지원합니다. `shrug`는
+`dan`과 `tongtyed`에만 있고, `double-point`는 어느 캐릭터에도 없습니다.
 
 <CodeAndStrip doc={poses} title="세 가지 제스처" collapse />
+
+### 팩이 추가하는 포즈
+
+팩은 직접 이름 붙인 포즈도 넣을 수 있고, `pose`에는 그 이름을 그대로 씁니다. example 팩의 세
+캐릭터에는 모두 `walk`, `run`, `jump`, `sit`, `think`, `cheer`, `high-five`, `punch`, `hurt`,
+`fallen`이 있습니다. 포즈를 추가하는 방법은 [팩 만들기](/docs/asset-packager/#직접-이름-붙이는-포즈)에서
+설명합니다.
+
+<CodeAndStrip doc={namedPoses} packs={["example"]} title="example 팩의 포즈" collapse />
+
+캐릭터에 없는 포즈를 써도 오류가 나지 않습니다. 평소 몸통이 그려지고, 브라우저 콘솔(또는
+`toonstrip render`)에 캐릭터와 빠진 포즈 이름이 표시되므로 오타를 쉽게 찾을 수 있습니다.
+
+<Callout>
+팩 고유 포즈를 쓰려면 `@toonstrip/schema` 0.2.0과 `@toonstrip/core` 0.2.0 이상이 필요합니다. 이전
+버전은 `pose` 값이 `wave`, `point`, `shrug`가 아닌 문서를 거부합니다.
+</Callout>
 
 ## 선택 방식
 
@@ -62,8 +82,8 @@ NEUTRAL은 HAPPY와 같은 각도를 공유합니다. `{ angle: 0, intensity: 0 
 동작합니다.
 
 1. 인물의 emotion 좌표에 가장 가까운 얼굴을 고릅니다.
-2. 몸통을 고릅니다. pose가 설정되어 있으면 해당 제스처의 몸통을, 아니면 emotion에 가장
-   가까운 몸통을 선택합니다.
+2. 몸통을 고릅니다. pose가 설정되어 있고 캐릭터에 그 포즈가 있으면 해당 몸통을, 아니면
+   NEUTRAL 몸통을 선택합니다.
 3. 동등하게 적합한 후보들 사이를 패널마다 순환시켜서, 같은 캐릭터가 세 패널에 등장해도
    똑같은 그림이 세 번 반복되지 않게 합니다.
 

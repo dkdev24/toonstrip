@@ -9,7 +9,7 @@ import { createCanvas } from "@napi-rs/canvas";
 import { drawFigure } from "@toonstrip/core";
 import { describe, expect, it } from "vitest";
 import { validatePack } from "@toonstrip/cli";
-import { EXPRESSIONS } from "../art/kit.mjs";
+import { EXPRESSIONS, at, spin } from "../art/kit.mjs";
 import { CAST, frame, raster, svg } from "../art/render.mjs";
 import { figureOf, loadPack } from "../scripts/load-pack.mjs";
 
@@ -41,18 +41,24 @@ describe.each(CAST)("$id", (character) => {
 
   it("has every face and pose", () => {
     expect(avatar.faces.map((p) => p.emotion).sort()).toEqual(Object.keys(EXPRESSIONS).sort());
-    expect(avatar.torsos).toHaveLength(character.poses.length);
+    expect(avatar.torsos.map((t) => t.pose).filter(Boolean).sort()).toEqual(Object.keys(character.named).sort());
+    expect(avatar.torsos).toHaveLength(character.poses.length + Object.keys(character.named).length);
   });
 
   it("composites every face on every body as if drawn in one piece", async () => {
     let worst = 0;
     for (const face of avatar.faces) for (const [i, torso] of avatar.torsos.entries()) {
+      const named = character.named[torso.pose];
       const pose = avatar.torsos.filter((t, j) => j < i && t.emotion === torso.emotion).length ? `${torso.emotion}-2` : torso.emotion;
       const figure = figureOf(avatar, face, torso);
       const composed = createCanvas(size, size);
       // Put the packed torso's own socket on the neck, and let the renderer place the face.
       drawFigure(composed.getContext("2d"), sheet, figure, neck.x - torso.cx - figure.torsoPos.x, neck.y - torso.cy - figure.torsoPos.y, 1);
-      worst = Math.max(worst, difference(composed, await whole(character.head(face.emotion), character.body(pose))));
+      const expected = named
+        // Move the drawing so its own neck lands where the resting one is, and turn the head about it.
+        ? whole(spin(named.tilt, character.neck, character.head(face.emotion)), at(character.neck[0] - named.neck[0], character.neck[1] - named.neck[1], named.svg))
+        : whole(character.head(face.emotion), character.body(pose));
+      worst = Math.max(worst, difference(composed, await expected));
     }
     console.log(`${character.id}: worst of ${avatar.faces.length * avatar.torsos.length} combinations, ${(worst * 100).toFixed(2)}% of pixels differ`);
     expect(worst).toBeLessThan(0.02);
@@ -80,7 +86,7 @@ describe.each(CAST)("$id", (character) => {
   }, 120_000);
 
   it("carries no lettering, which mirroring would reverse", () => {
-    for (const markup of [...Object.keys(EXPRESSIONS).map(character.head), ...character.poses.map(character.body)]) expect(markup).not.toContain("<text");
+    for (const markup of [...Object.keys(EXPRESSIONS).map(character.head), ...character.poses.map(character.body), ...Object.values(character.named).map((p) => p.svg)]) expect(markup).not.toContain("<text");
   });
 
   it("keeps a clear gutter round every part on the sheet", () => {

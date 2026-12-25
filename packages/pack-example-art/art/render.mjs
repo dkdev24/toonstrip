@@ -1,10 +1,7 @@
 /** SVG fragments -> PNG, plus the frame that puts every pose on the same canvas. */
 import { createCanvas, loadImage } from "@napi-rs/canvas";
-import { frog } from "./frog.mjs";
-import { owl } from "./owl.mjs";
-import { cat } from "./cat.mjs";
+export { CAST } from "./poses.mjs";
 
-export const CAST = [frog, owl, cat];
 /** Edge of a source part canvas, in pixels. */
 export const EDGE = 1024;
 
@@ -26,6 +23,26 @@ export async function raster(markup, width, height = width) {
   const canvas = createCanvas(width, height);
   canvas.getContext("2d").drawImage(image, 0, 0, width, height);
   return canvas;
+}
+
+/**
+ * A named pose's canvas: the character's own pixels per unit, on a larger
+ * square, since a run is wider than a stand and a fallen body is not centred.
+ */
+export function poseFrame(character) {
+  const k = EDGE / character.window, view = character.window * 1.5;
+  return { x: -view / 2, y: -view * 0.85, k, view, edge: Math.round(view * k) };
+}
+
+/** What `source.json` says about a named pose, in its canvas's pixels. */
+export function poseDecl(character, { neck, tilt, lift }) {
+  const { x, y, k } = poseFrame(character);
+  return { neck: { x: (neck[0] - x) * k, y: (neck[1] - y) * k }, headTilt: tilt, lift: lift * k };
+}
+
+export function poseCanvas(character, pose) {
+  const { x, y, view, edge } = poseFrame(character);
+  return raster(svg(x, y, view, view, character.named[pose].svg), edge);
 }
 
 export function partCanvas(character, kind, name) {

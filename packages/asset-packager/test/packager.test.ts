@@ -13,6 +13,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { validatePack } from "@toonstrip/cli";
+import { NAMED_POSE_ANGLE } from "@toonstrip/core";
 import { analyze } from "../src/analyze.js";
 import { buildPack } from "../src/build.js";
 import { packCharacter } from "../src/pack.js";
@@ -270,5 +271,58 @@ describe("rejecting art that cannot be packed", () => {
     const forced = await buildPack({ source: dir, out, force: true });
     expect(forced.files).toContain("pack.json");
     expect(JSON.parse(readFileSync(join(out, "pack.json"), "utf8")).characters).toHaveLength(1);
+  });
+});
+
+describe("named poses", () => {
+  const files = () => ({
+    "characters/a/face-NEUTRAL.png": blob(),
+    "characters/a/torso-NEUTRAL.png": blob({ box: { x: 60, y: 56, width: 136, height: 200 } }),
+  });
+  const run = blob({ edge: 512, box: { x: 100, y: 200, width: 300, height: 200 } });
+
+  it("reads a lowercase torso name as a pose, and nothing else that way", () => {
+    expect(parsePartName("torso-high-five-2.png")).toMatchObject({ kind: "torso", pose: "high-five", variant: 2 });
+    expect(parsePartName("torso-WAVE.png")!.pose).toBeUndefined();
+    expect(parsePartName("face-run.png")).toBeNull();
+  });
+
+  it("packs the pose with its own neck, tilt and lift, at the character's scale", async () => {
+    const source = sourceDir(
+      { ...files(), "characters/a/torso-run.png": run },
+      { characters: [{ id: "a", poses: { run: { neck: { x: 300, y: 210 }, headTilt: 90, lift: 40 } } }] },
+    );
+    const result = await buildPack({ source, out: tmp() });
+    expect(result.errors).toEqual([]);
+    // Neither its width nor its gap above the bottom edge is worth a warning.
+    expect(result.warnings.filter((w) => w.file?.includes("run"))).toEqual([]);
+    const torso = result.characters[0]!.avatar.torsos.find((t) => t.pose === "run")!;
+    expect(torso.angle).toBe(NAMED_POSE_ANGLE);
+    // A canvas twice as large as NEUTRAL's keeps its pixels instead of shrinking to the cell.
+    expect(torso.figure).toMatchObject({ width: 300, height: 200 });
+    expect([torso.cx, torso.cy, torso.lift]).toEqual([200, 10, 40]);
+    expect(torso.headTilt).toBeCloseTo(Math.PI / 2);
+  });
+
+  it("leaves the resting art where it was on the sheet", async () => {
+    const rects = async (extra: SourceFiles) =>
+      (await buildPack({ source: sourceDir({ ...files(), ...extra }), out: tmp() })).characters[0]!.avatar.torsos[0]!.figure;
+    expect(await rects({ "characters/a/torso-run.png": run })).toEqual(await rects({}));
+  });
+
+  it("lets a resting torso move its neck too, but not tilt or lift", async () => {
+    const wave = { ...files(), "characters/a/torso-WAVE.png": blob({ box: { x: 60, y: 56, width: 136, height: 200 } }) };
+    const ok = await buildPack({ source: sourceDir(wave, { characters: [{ id: "a", poses: { WAVE: { neck: { x: 90, y: 66 } } } }] }), out: tmp() });
+    expect(ok.characters[0]!.avatar.torsos.find((t) => t.emotion === "WAVE")).toMatchObject({ cx: 30, cy: 10 });
+    const bad = await analyze(sourceDir(wave, { characters: [{ id: "a", poses: { WAVE: { lift: 4 } } }] }));
+    expect(bad.report.errors[0]!.message).toMatch(/only a named pose/);
+  });
+
+  it("errors on a description with no file, or a neck off the canvas", async () => {
+    const { report } = await analyze(sourceDir(
+      { ...files(), "characters/a/torso-run.png": run },
+      { characters: [{ id: "a", poses: { rnu: { lift: 1 }, run: { neck: { x: 900, y: 0 } } } }] },
+    ));
+    expect(report.errors.map((e) => e.message).join()).toMatch(/no torso-rnu.png.*outside its 512x512/);
   });
 });
