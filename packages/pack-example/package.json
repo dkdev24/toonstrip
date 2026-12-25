@@ -1,6 +1,6 @@
 {
   "name": "@toonstrip/pack-example",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "A small, original toonstrip asset pack drawn entirely from code: a frog, an owl and a cat, with seven backdrops.",
   "license": "MIT",
   "type": "module",

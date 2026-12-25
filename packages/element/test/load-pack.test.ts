@@ -52,6 +52,23 @@ afterEach(() => {
 });
 
 describe("loadCastFromPacks", () => {
+  it("requests every file at once instead of one after another", async () => {
+    const requested: string[] = [];
+    vi.stubGlobal("fetch", mockFetch({ "/pack.json": PACK_A_JSON, "/characters/dan/dan.json": DAN_MANIFEST }));
+    vi.stubGlobal(
+      "Image",
+      class {
+        // Never finishes, so a loader that waits for one image never asks for the next.
+        set src(v: string) {
+          requested.push(new URL(v).pathname);
+        }
+      },
+    );
+    void loadCastFromPacks(["https://cdn.example/a"], ["dan"], ["pastoral"]);
+    await vi.waitFor(() => expect(requested).toHaveLength(2));
+    expect(requested.sort()).toEqual(["/a/backdrops/pastoral.png", "/a/characters/dan/sheet.png"]);
+  });
+
   it("loads a character and backdrop from a single pack", async () => {
     vi.stubGlobal(
       "fetch",
