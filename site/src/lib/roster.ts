@@ -3,7 +3,8 @@
  * show a sprite without rendering a canvas. Reads each pack's `pack.json` and
  * character manifests from the workspace (server-side only: uses node:fs) and
  * points at the URL the Astro integration copies the sheet to
- * (`/_toonstrip/<pack>/characters/<id>/sheet.png`).
+ * (`/_toonstrip/<pack>/characters/<id>/sheet.png`), with the pack version the
+ * way `@toonstrip/element` requests it, so a cached old sheet is never cropped.
  */
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
@@ -31,6 +32,7 @@ export interface BackdropEntry {
 
 interface PackJson {
   name: string;
+  version: string;
   characters: { id: string; name?: string; manifest: string; sheet: string }[];
   backdrops: { id: string; file: string; width: number; height: number }[];
 }
@@ -61,14 +63,14 @@ export function loadRoster(specifiers: string[]): { characters: RosterEntry[]; b
         id: c.id,
         name: c.name ?? manifest.name,
         pack: pack.name,
-        sheetUrl: `/_toonstrip/${pack.name}/characters/${c.id}/sheet.png`,
+        sheetUrl: `/_toonstrip/${pack.name}/characters/${c.id}/sheet.png?v=${pack.version}`,
         sheetWidth: manifest.sheetWidth,
         sheetHeight: manifest.sheetHeight,
         thumb,
       });
     }
     for (const b of pack.backdrops) {
-      backdrops.push({ id: b.id, pack: pack.name, url: `/_toonstrip/${pack.name}/${b.file}`, width: b.width, height: b.height });
+      backdrops.push({ id: b.id, pack: pack.name, url: `/_toonstrip/${pack.name}/${b.file}?v=${pack.version}`, width: b.width, height: b.height });
     }
   }
   return { characters, backdrops };

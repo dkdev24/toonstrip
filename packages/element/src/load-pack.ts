@@ -22,8 +22,18 @@ function resolveUrl(baseUrl: string, path: string): string {
   return new URL(path, absoluteBase).toString();
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+/**
+ * A pack file's URL, carrying the pack's version. Hosts may cache these files
+ * for a long time; a new pack version must not be drawn with the old one's art.
+ */
+function packFileUrl(pack: { baseUrl: string; json: PackJson }, path: string): string {
+  const url = new URL(resolveUrl(pack.baseUrl, path));
+  if (pack.json.version) url.searchParams.set("v", pack.json.version);
+  return url.toString();
+}
+
+async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
   if (!res.ok) throw new Error(`fetch ${url} failed: ${res.status} ${res.statusText}`);
   return (await res.json()) as T;
 }
@@ -58,7 +68,8 @@ export async function loadCastFromPacks(
   const packs = await Promise.all(
     packBaseUrls.map(async (baseUrl) => ({
       baseUrl,
-      json: await fetchJson<PackJson>(resolveUrl(baseUrl, "pack.json")),
+      // Revalidated every time: a stale index would hide a new version's characters.
+      json: await fetchJson<PackJson>(resolveUrl(baseUrl, "pack.json"), { cache: "no-cache" }),
     })),
   );
 
@@ -78,8 +89,8 @@ export async function loadCastFromPacks(
       );
     }
     const { pack, entry } = matches[0];
-    const avatar = await fetchJson<PackedAvatar>(resolveUrl(pack.baseUrl, entry.manifest));
-    const sheetUrl = resolveUrl(pack.baseUrl, entry.sheet);
+    const avatar = await fetchJson<PackedAvatar>(packFileUrl(pack, entry.manifest));
+    const sheetUrl = packFileUrl(pack, entry.sheet);
     cast[id] = { ...avatar, sheet: sheetUrl };
     sheets.set(id, await loadImage(sheetUrl));
   }
@@ -100,7 +111,7 @@ export async function loadCastFromPacks(
       );
     }
     const { pack, entry } = matches[0];
-    const fileUrl = resolveUrl(pack.baseUrl, entry.file);
+    const fileUrl = packFileUrl(pack, entry.file);
     backdropEntries.push({ ...entry, file: fileUrl });
     backdrops.set(id, await loadImage(fileUrl));
   }

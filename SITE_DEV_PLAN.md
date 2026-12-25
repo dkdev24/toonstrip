@@ -388,7 +388,8 @@ Match `danielkimdev-astro` exactly unless a reason is written down here.
   for `/_astro/*`, and a CSP allowing `'self'` plus the analytics beacon.
   `@toonstrip/schema` 0.1.3+ runs without `unsafe-eval`, so the CSP can omit it. Pack
   assets under `/_toonstrip/*` are copied to a version-less path by the integration;
-  give them a shorter max-age (1 day) until that path carries the pack version.
+  keep a 1-day max-age. The element revalidates `pack.json` and adds the pack version to every
+  other file's URL, so bump a pack's version whenever its art changes.
 
 ## 10. Phases and exit criteria
 

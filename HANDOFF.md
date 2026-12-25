@@ -23,12 +23,14 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 
 ## Next Actions
 
-1. **M16 S0 is GO, confirmed at 4K** (MediaPipe, 9/9, 4.3% neck spread vs ±14%; heads
+1. **Release `@toonstrip/element`** (and the wrappers that pin it): pack files are now versioned
+   in their URLs, so a pack update is never drawn from an old browser cache. Live on the site only.
+2. **M16 S0 is GO, confirmed at 4K** (MediaPipe, 9/9, 4.3% neck spread vs ±14%; heads
    0.7x of `spec.cell` 256). Next: start **S1** (`anchor-guide --measure`). S3's cut must
    be region-based — a scanline amputates a raised hand on face swap (`odyssey-poc/crossmix.png`). Details in `NOTES.md`.
-2. Optional: try a realistic figure (Odysseus) drawn from code, the way `packages/pack-example-art`
+3. Optional: try a realistic figure (Odysseus) drawn from code, the way `packages/pack-example-art`
    draws `pack-example` (189/189 joins; simple cartoon shapes only so far).
-3. `.zip`-pack loader / per-pose anchor overrides (unstarted); Odysseus `torso-NEUTRAL`
+4. `.zip`-pack loader / per-pose anchor overrides (unstarted); Odysseus `torso-NEUTRAL`
    touch-up; KO copy + axe/Lighthouse on `/ko/` (§13.6).
 
 ## Open Issues

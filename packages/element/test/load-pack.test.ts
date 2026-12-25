@@ -66,6 +66,17 @@ describe("loadCastFromPacks", () => {
     expect(cast.backdrops.has("pastoral")).toBe(true);
   });
 
+  it("never serves a new pack version from an old cache", async () => {
+    const fetchMock = mockFetch({ "/pack.json": PACK_A_JSON, "/characters/dan/dan.json": DAN_MANIFEST });
+    vi.stubGlobal("fetch", fetchMock);
+    const cast = await loadCastFromPacks(["https://cdn.example/pack-a/"], ["dan"], ["pastoral"]);
+    // The index is revalidated; everything it points at carries the pack version.
+    expect(fetchMock).toHaveBeenCalledWith("https://cdn.example/pack-a/pack.json", { cache: "no-cache" });
+    expect(fetchMock).toHaveBeenCalledWith("https://cdn.example/pack-a/characters/dan/dan.json?v=1.0.0", undefined);
+    expect(cast.manifest.cast.dan.sheet).toBe("https://cdn.example/pack-a/characters/dan/sheet.png?v=1.0.0");
+    expect(cast.manifest.backdrops[0].file).toBe("https://cdn.example/pack-a/backdrops/pastoral.png?v=1.0.0");
+  });
+
   it("throws when no registered pack declares the id", async () => {
     vi.stubGlobal("fetch", mockFetch({ "/pack.json": PACK_A_JSON }));
     await expect(loadCastFromPacks(["https://cdn.example/pack-a/"], ["nobody"], [])).rejects.toThrow(
