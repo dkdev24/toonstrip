@@ -4,6 +4,15 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
+## 0.19.0 and 0.19.1 published
+
+**Date:** 2026-12-31
+
+- Ten packages published with `pnpm -r publish`: core 0.3.1, element 0.1.16, cli 0.2.8, asset-packager 0.7.1, pack-example 0.4.2, pack-comic-chat 0.1.2, astro 0.1.18, react 0.1.8, vue 0.1.7, next 0.1.3. They appeared on npm over about six minutes, `pack-example` last. No `workspace:*` leaked into their dependencies.
+- From a fresh install: `pack validate --strict` passes on both packs and `toonstrip-pack build` works.
+
+---
+
 ## 0.19.1: asset-packager crash and slow sheets
 
 **Date:** 2026-12-31 (not published yet)
