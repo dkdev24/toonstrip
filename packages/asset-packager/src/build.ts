@@ -92,7 +92,7 @@ export async function buildPack(options: BuildOptions): Promise<BuildResult> {
   const backdrops: { id: string; file: string; width: number; height: number }[] = [];
   for (const item of measured.backdrops) {
     const relative = `backdrops/${item.backdrop.id}.${format}`;
-    write(options.out, relative, await encodeImage(await toCanvas(item.raster).encode("png"), format), files);
+    write(options.out, relative, await encodeImage(toCanvas(item.raster).toBuffer("image/png"), format), files);
     backdrops.push({
       id: item.backdrop.id,
       file: relative,

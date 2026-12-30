@@ -23,13 +23,13 @@ for (const character of CAST) {
   const dir = join(source, "characters", character.id);
   await mkdir(dir, { recursive: true });
   for (const [kind, names] of [["face", FACES], ["torso", character.poses]]) {
-    for (const name of names) await writeFile(join(dir, `${kind}-${name}.png`), await (await partCanvas(character, kind, name)).encode("png"));
+    for (const name of names) await writeFile(join(dir, `${kind}-${name}.png`), (await partCanvas(character, kind, name)).toBuffer("image/png"));
   }
-  for (const pose of Object.keys(character.named)) await writeFile(join(dir, `torso-${pose}.png`), await (await poseCanvas(character, pose)).encode("png"));
+  for (const pose of Object.keys(character.named)) await writeFile(join(dir, `torso-${pose}.png`), (await poseCanvas(character, pose)).toBuffer("image/png"));
 }
 await mkdir(join(source, "backdrops"), { recursive: true });
 for (const [id, draw] of Object.entries(BACKDROPS)) {
-  await writeFile(join(source, "backdrops", `${id}.png`), await (await raster(svg(0, 0, 1000, 1000, draw()), 1024)).encode("png"));
+  await writeFile(join(source, "backdrops", `${id}.png`), (await raster(svg(0, 0, 1000, 1000, draw()), 1024)).toBuffer("image/png"));
 }
 
 await writeFile(join(source, "source.json"), JSON.stringify({

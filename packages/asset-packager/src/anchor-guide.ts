@@ -76,6 +76,6 @@ export async function renderAnchorGuide(character: SourceCharacter, kind: PartKi
   const raster = await readPng(part.path);
   const canvas = toCanvas(raster);
   drawGrid(canvas, raster.width, raster.height);
-  const png = await canvas.encode("png");
+  const png = canvas.toBuffer("image/png");
   return { kind, file: part.file, width: raster.width, height: raster.height, png };
 }

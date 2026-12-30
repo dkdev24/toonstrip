@@ -240,5 +240,5 @@ export async function packCharacter(
     bodies: [],
   };
 
-  return { id: character.id, avatar, sheet: await canvas.encode("png"), joins, rects };
+  return { id: character.id, avatar, sheet: canvas.toBuffer("image/png"), joins, rects };
 }

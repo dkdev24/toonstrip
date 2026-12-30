@@ -356,8 +356,10 @@ describe("image size and format", () => {
 
   it("gives flat art a palette and leaves painted art in full colour", async () => {
     expect(hasPalette(await encodeImage(blob(), "png"))).toBe(true);
-    expect(hasPalette(await encodeImage(painted(), "png"))).toBe(false);
-    expect((await encodeImage(painted(), "webp")).length).toBeLessThan((await encodeImage(painted(), "png")).length / 2);
+    const art = painted();
+    const png = await encodeImage(art, "png");
+    expect(hasPalette(png)).toBe(false);
+    expect((await encodeImage(art, "webp")).length).toBeLessThan(png.length / 2);
   });
 
   it("builds a WebP pack the CLI validator accepts", async () => {
