@@ -67,11 +67,48 @@ export interface PackedAvatar {
   bodies: PackedPart[];
 }
 
-export interface PackedBackdrop {
+/** A raster backdrop: one square image, drawn cover-fit behind the figures. */
+export interface PackedImageBackdrop {
   id: string;
+  /** Absent means `"image"` — packs written before shader backdrops omit it. */
+  type?: "image";
   file: string;
   width: number;
   height: number;
+}
+
+/**
+ * A shader backdrop: `file` is a GLSL ES 1.0 fragment shader, rendered by
+ * the host (the `<comic-strip>` element, via WebGL) into the square image
+ * the renderer draws. The shader receives `uniform vec2 R` (render size in
+ * pixels) and `uniform float T` (seconds; 0 for a still frame) and writes
+ * `gl_FragColor`. It must be a complete fragment shader, precision included.
+ */
+export interface PackedShaderBackdrop {
+  id: string;
+  type: "shader";
+  /** Path to the `.glsl` fragment-shader source, relative to the pack root. */
+  file: string;
+  /**
+   * Whether `T` advances over time. Default true; a host still freezes the
+   * frame when the reader prefers reduced motion. `false` always renders
+   * the `T = 0` frame.
+   */
+  animated?: boolean;
+  /**
+   * Solid colour drawn when WebGL is unavailable or the shader fails to
+   * compile. Default `"#fdfcf7"`, the panel's own paper colour.
+   */
+  fallback?: string;
+  /** Render size of the square the shader is drawn into. Default 512. */
+  width?: number;
+  height?: number;
+}
+
+export type PackedBackdrop = PackedImageBackdrop | PackedShaderBackdrop;
+
+export function isShaderBackdrop(backdrop: PackedBackdrop): backdrop is PackedShaderBackdrop {
+  return backdrop.type === "shader";
 }
 
 export interface CastManifest {

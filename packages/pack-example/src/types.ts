@@ -41,12 +41,26 @@ export interface PackedAvatar {
   bodies: PackedPart[];
 }
 
-export interface PackedBackdrop {
+export interface PackedImageBackdrop {
   id: string;
+  type?: "image";
   file: string;
   width: number;
   height: number;
 }
+
+/** A GLSL ES 1.0 fragment-shader backdrop; see `@toonstrip/core`'s contract. */
+export interface PackedShaderBackdrop {
+  id: string;
+  type: "shader";
+  file: string;
+  animated?: boolean;
+  fallback?: string;
+  width?: number;
+  height?: number;
+}
+
+export type PackedBackdrop = PackedImageBackdrop | PackedShaderBackdrop;
 
 export interface CastManifest {
   version: 1;

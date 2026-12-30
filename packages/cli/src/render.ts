@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { createCanvas, GlobalFonts, loadImage, type Image } from "@napi-rs/canvas";
-import { copyCycles, layoutStrip, missingPoses, missingTargets, renderPanel, selectFigures, type Cast, type CastManifest, type PackedAvatar, type PackedBackdrop, type PoseCycle } from "@toonstrip/core";
+import { copyCycles, isShaderBackdrop, layoutStrip, missingPoses, missingTargets, renderPanel, selectFigures, type Cast, type CastManifest, type PackedAvatar, type PackedBackdrop, type PoseCycle } from "@toonstrip/core";
 import { validateDocument, type ComicStripDocument } from "@toonstrip/schema";
 
 const GUTTER = 10;
@@ -85,7 +85,17 @@ async function loadCast(packDirs: string[], characterIds: string[], backdropIds:
       if (!backdropIds.includes(b.id)) continue;
       const file = join(dir, b.file);
       backdropsManifest.push({ ...b, file });
-      backdrops.set(b.id, await loadImage(file));
+      if (isShaderBackdrop(b)) {
+        // No WebGL in Node: a shader backdrop renders as its fallback
+        // colour in the static PNG (the live element draws the shader).
+        const canvas = createCanvas(b.width ?? 512, b.height ?? 512);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = b.fallback ?? "#fdfcf7";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        backdrops.set(b.id, canvas as unknown as Image);
+      } else {
+        backdrops.set(b.id, await loadImage(file));
+      }
     }
   }
   for (const id of characterIds) if (!cast[id]) throw new Error(`unknown character "${id}" (packs: ${packDirs.join(", ")})`);

@@ -127,6 +127,31 @@ adjacency — a `Panel.backdrop` in a document names one directly. `toonstrip
 pack validate` checks that the declared `width`/`height` in `pack.json`
 actually match the image's own dimensions.
 
+### Shader backdrops
+
+A backdrop can also be a GLSL fragment shader instead of an image:
+
+```json
+{ "id": "sky-meadow", "type": "shader", "file": "backdrops/sky-meadow.glsl",
+  "animated": true, "fallback": "#a8d4f0" }
+```
+
+`file` is a complete GLSL ES 1.0 fragment shader (precision included). The
+host renders it with WebGL into a square (512×512 unless `width`/`height`
+say otherwise) and draws that behind the figures like any image backdrop.
+The shader receives two uniforms: `uniform vec2 R` (render size in pixels)
+and `uniform float T` (seconds since the strip appeared; `0` is the still
+frame). With `"animated": true` (the default) `T` advances and the panel
+repaints each frame — except when the reader prefers reduced motion, which
+freezes the `T = 0` frame. `"animated": false` always renders still.
+Where WebGL is unavailable or the shader fails to compile — including the
+Node CLI's static PNG render — the backdrop is the solid `fallback` colour
+(default `#fdfcf7`). `pack validate` checks the file exists and writes
+`gl_FragColor`; it does not compile the shader. Both bundled packs ship
+examples: `sky-meadow`, `sunset-hills`, `night-platform` in
+`@toonstrip/pack-example`, and `halftone-sky`, `screentone-hills`,
+`focus-lines` in `@toonstrip/pack-comic-chat`.
+
 ## Validating a pack
 
 ```

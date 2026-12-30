@@ -30,8 +30,8 @@ describe("pack-example", () => {
   it("every backdrop file exists on disk with a size", () => {
     for (const backdrop of loadCastManifest().backdrops) {
       expect(existsSync(backdrop.file)).toBe(true);
-      expect(backdrop.width).toBeGreaterThan(0);
-      expect(backdrop.height).toBeGreaterThan(0);
+      expect(backdrop.width ?? 512).toBeGreaterThan(0);
+      expect(backdrop.height ?? 512).toBeGreaterThan(0);
     }
   });
 });

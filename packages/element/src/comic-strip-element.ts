@@ -10,6 +10,7 @@ import { BALLOON_FONT, type Cast, copyCycles, layoutStrip, missingPoses, missing
 import { validateDocument, type ComicStripDocument, type Panel } from "@toonstrip/schema";
 import { describePanel } from "./describe.js";
 import { loadCastFromPacks } from "./load-pack.js";
+import { ShaderBackdrop } from "./shader-backdrop.js";
 
 const GUTTER = 10;
 
@@ -87,6 +88,9 @@ export class ComicStripElement extends ElementBase {
   #size = { width: 400, height: 340 };
   #columns = 1;
   #buildToken = 0;
+  #shaders = new Map<string, ShaderBackdrop>();
+  #animationFrame = 0;
+  #animationStart = 0;
   #onFontsLoaded = (): void => this.#repaint();
 
   constructor() {
@@ -112,6 +116,7 @@ export class ComicStripElement extends ElementBase {
   disconnectedCallback(): void {
     this.#resizeObserver.disconnect();
     this.#visibilityObserver?.disconnect();
+    this.#stopAnimation();
   }
 
   /** The strip to render, as data (validated at the boundary). */
@@ -148,6 +153,8 @@ export class ComicStripElement extends ElementBase {
 
   async #rebuild(): Promise<void> {
     const token = ++this.#buildToken;
+    this.#stopAnimation();
+    this.#shaders = new Map();
     this.#visibilityObserver?.disconnect();
     this.#slots = [];
     this.#strip.replaceChildren();
@@ -162,6 +169,13 @@ export class ComicStripElement extends ElementBase {
       return;
     }
     if (token !== this.#buildToken) return; // superseded by a later document/packs set
+    // Shader backdrops render into canvases the core draws like images.
+    // Each starts on its T=0 frame; animation (below) advances it.
+    for (const [id, shader] of cast.shaderBackdrops ?? []) {
+      const rendered = new ShaderBackdrop(shader);
+      this.#shaders.set(id, rendered);
+      cast.backdrops.set(id, rendered.canvas);
+    }
     await ensureFonts(textOf(this.#doc));
     if (token !== this.#buildToken) return;
     this.#cast = cast;
@@ -215,6 +229,45 @@ export class ComicStripElement extends ElementBase {
     // off-screen panel may never get (visibility gating) — cannot shift
     // layout relative to an SSR placeholder (§13.4) sized to match.
     this.setAttribute("data-live", "");
+    this.#startAnimation();
+  }
+
+  /**
+   * Advance animated shader backdrops, repainting only the painted panels
+   * that use one. Still when the reader prefers reduced motion, when every
+   * shader is `animated: false` or fell back to its solid colour, and
+   * while no such panel is on screen (the loop keeps checking cheaply so
+   * scrolling one into view resumes it).
+   */
+  #startAnimation(): void {
+    const animated = [...this.#shaders.entries()].filter(([, s]) => s.animated && s.live);
+    if (animated.length === 0) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    this.#animationStart = performance.now();
+    const tick = (now: number): void => {
+      this.#animationFrame = requestAnimationFrame(tick);
+      const seconds = (now - this.#animationStart) / 1000;
+      let dirty = false;
+      for (const [id, shader] of animated) {
+        if (this.#slots.some((slot) => slot.painted && slot.panel.backdrop === id)) {
+          shader.render(seconds);
+          dirty = true;
+        }
+      }
+      if (!dirty) return;
+      for (const slot of this.#slots) {
+        if (slot.painted && this.#shaders.has(slot.panel.backdrop)) {
+          slot.painted = false;
+          this.#paint(slot);
+        }
+      }
+    };
+    this.#animationFrame = requestAnimationFrame(tick);
+  }
+
+  #stopAnimation(): void {
+    if (this.#animationFrame) cancelAnimationFrame(this.#animationFrame);
+    this.#animationFrame = 0;
   }
 
   #measure(): { width: number; height: number } {

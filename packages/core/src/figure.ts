@@ -9,7 +9,13 @@
 
 import { firstNeutral, selectComplexPose } from "./pose.js";
 import type { EmotionOption } from "./emotion.js";
-import type { CastManifest, PackedAvatar, PackedPart } from "./cast-manifest.js";
+import type { CastManifest, PackedAvatar, PackedPart, PackedShaderBackdrop } from "./cast-manifest.js";
+
+/** A shader backdrop ready to render: its manifest entry plus the GLSL source. */
+export interface ShaderBackdropSource {
+  entry: PackedShaderBackdrop;
+  source: string;
+}
 
 /** A drawable sheet image — an `HTMLImageElement`/`ImageBitmap` in a browser,
  *  an `@napi-rs/canvas` `Image` in Node. Anything `drawImage` accepts. */
@@ -20,6 +26,13 @@ export interface Cast {
   /** Character id -> decoded sheet, ready for `drawImage`. */
   sheets: Map<string, SheetImage>;
   backdrops: Map<string, SheetImage>;
+  /**
+   * Backdrop id -> shader, for the shader backdrops in `manifest`. A host
+   * that can render them (the element, via WebGL) draws each into
+   * `backdrops` itself; a host that cannot leaves the id out of
+   * `backdrops` and the panel keeps its paper colour.
+   */
+  shaderBackdrops?: Map<string, ShaderBackdropSource>;
 }
 
 /** A chosen figure: which parts, and the box they occupy in figure space. */

@@ -5,7 +5,15 @@
  * off disk — assembling the same `Cast` shape `@toonstrip/core`'s `renderPanel`
  * consumes either way (see NOTES.md "M3": this loader is new work, not a port).
  */
-import type { Cast, CastManifest, PackedAvatar, PackedBackdrop, SheetImage } from "@toonstrip/core";
+import {
+  isShaderBackdrop,
+  type Cast,
+  type CastManifest,
+  type PackedAvatar,
+  type PackedBackdrop,
+  type ShaderBackdropSource,
+  type SheetImage,
+} from "@toonstrip/core";
 
 interface PackJson {
   name: string;
@@ -99,6 +107,7 @@ export async function loadCastFromPacks(
   };
 
   const backdrops = new Map<string, SheetImage>();
+  const shaderBackdrops = new Map<string, ShaderBackdropSource>();
   const loadBackdrop = async (id: string): Promise<PackedBackdrop> => {
     const matches = packs
       .map((pack) => ({ pack, entry: pack.json.backdrops.find((b) => b.id === id) }))
@@ -114,7 +123,15 @@ export async function loadCastFromPacks(
     }
     const { pack, entry } = matches[0];
     const fileUrl = packFileUrl(pack, entry.file);
-    backdrops.set(id, await loadImage(fileUrl));
+    if (isShaderBackdrop(entry)) {
+      // The element renders the shader into `backdrops` itself; here we
+      // only fetch its source, like a character manifest.
+      const res = await fetch(fileUrl);
+      if (!res.ok) throw new Error(`fetch ${fileUrl} failed: ${res.status} ${res.statusText}`);
+      shaderBackdrops.set(id, { entry, source: await res.text() });
+    } else {
+      backdrops.set(id, await loadImage(fileUrl));
+    }
     return { ...entry, file: fileUrl };
   };
 
@@ -125,5 +142,5 @@ export async function loadCastFromPacks(
   ]);
 
   const manifest: CastManifest = { version: 1, cast, backdrops: backdropEntries };
-  return { manifest, sheets, backdrops };
+  return { manifest, sheets, backdrops, shaderBackdrops };
 }

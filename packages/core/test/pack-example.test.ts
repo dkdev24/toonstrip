@@ -19,8 +19,15 @@ describe("pack-example renders through packages/core", () => {
     }
     const backdrops = new Map();
     for (const b of manifest.backdrops) {
+      // Shader backdrops are rendered by the host (WebGL), not loaded here.
+      if (b.type === "shader") continue;
       backdrops.set(b.id, await loadImage(b.file));
     }
+    expect(manifest.backdrops.filter((b) => b.type === "shader").map((b) => b.id)).toEqual([
+      "sky-meadow",
+      "sunset-hills",
+      "night-platform",
+    ]);
     const cast: Cast = { manifest, sheets, backdrops };
 
     const width = 400;

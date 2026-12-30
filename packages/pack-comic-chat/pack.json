@@ -112,6 +112,27 @@
       "file": "backdrops/room8bs.png",
       "width": 315,
       "height": 315
+    },
+    {
+      "id": "halftone-sky",
+      "type": "shader",
+      "file": "backdrops/halftone-sky.glsl",
+      "animated": true,
+      "fallback": "#e8e8e8"
+    },
+    {
+      "id": "screentone-hills",
+      "type": "shader",
+      "file": "backdrops/screentone-hills.glsl",
+      "animated": true,
+      "fallback": "#d9d9d9"
+    },
+    {
+      "id": "focus-lines",
+      "type": "shader",
+      "file": "backdrops/focus-lines.glsl",
+      "animated": false,
+      "fallback": "#f2f2f2"
     }
   ]
 }

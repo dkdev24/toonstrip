@@ -30,9 +30,10 @@ interface PackedAvatar {
 
 interface PackedBackdropEntry {
   id: string;
+  type?: "image" | "shader";
   file: string;
-  width: number;
-  height: number;
+  width?: number;
+  height?: number;
 }
 
 interface PackJson {
@@ -125,6 +126,15 @@ export async function validatePack(dir: string): Promise<ValidationResult> {
       continue;
     }
     checkSize(warnings, `backdrop "${backdrop.id}"`, "backdrop", filePath);
+    if (backdrop.type === "shader") {
+      // A shader backdrop's file is GLSL source, not an image: it must at
+      // least look like a fragment shader. Compiling it is the host's job.
+      const source = readFileSync(filePath, "utf8");
+      if (!source.includes("gl_FragColor")) {
+        fail(errors, `backdrop "${backdrop.id}": shader file ${backdrop.file} never writes gl_FragColor`);
+      }
+      continue;
+    }
     try {
       const image = await loadImage(filePath);
       const dims = { width: image.width, height: image.height };

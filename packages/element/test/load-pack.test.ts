@@ -27,7 +27,12 @@ function mockFetch(routes: Record<string, unknown>) {
     const url = new URL(String(input));
     const entry = Object.entries(routes).find(([path]) => url.pathname.endsWith(path));
     if (!entry) return { ok: false, status: 404, statusText: "not found" } as Response;
-    return { ok: true, status: 200, json: async () => entry[1] } as Response;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => entry[1],
+      text: async () => String(entry[1]),
+    } as Response;
   });
 }
 
@@ -114,6 +119,24 @@ describe("loadCastFromPacks", () => {
     await expect(
       loadCastFromPacks(["https://cdn.example/pack-a/", "https://cdn.example/pack-b/"], ["dan"], []),
     ).rejects.toThrow(/declared by more than one registered pack/);
+  });
+
+  it("fetches a shader backdrop's GLSL source instead of an image", async () => {
+    const pack = {
+      ...PACK_A_JSON,
+      backdrops: [
+        { id: "sky", type: "shader", file: "backdrops/sky.glsl", animated: true, fallback: "#a8d4f0" },
+      ],
+    };
+    const glsl = "precision highp float;uniform vec2 R;uniform float T;void main(){gl_FragColor=vec4(1.);}";
+    vi.stubGlobal(
+      "fetch",
+      mockFetch({ "/pack.json": pack, "/characters/dan/dan.json": DAN_MANIFEST, "/backdrops/sky.glsl": glsl }),
+    );
+    const cast = await loadCastFromPacks(["https://cdn.example/pack-a/"], ["dan"], ["sky"]);
+    expect(cast.backdrops.has("sky")).toBe(false); // the element renders it
+    expect(cast.shaderBackdrops?.get("sky")?.source).toBe(glsl);
+    expect(cast.shaderBackdrops?.get("sky")?.entry.fallback).toBe("#a8d4f0");
   });
 
   it("throws when characters are needed but no packs are registered", async () => {

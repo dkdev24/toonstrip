@@ -65,6 +65,27 @@
       "file": "backdrops/plain-wall.png",
       "width": 1024,
       "height": 1024
+    },
+    {
+      "id": "sky-meadow",
+      "type": "shader",
+      "file": "backdrops/sky-meadow.glsl",
+      "animated": true,
+      "fallback": "#a8d4f0"
+    },
+    {
+      "id": "sunset-hills",
+      "type": "shader",
+      "file": "backdrops/sunset-hills.glsl",
+      "animated": true,
+      "fallback": "#f2a65a"
+    },
+    {
+      "id": "night-platform",
+      "type": "shader",
+      "file": "backdrops/night-platform.glsl",
+      "animated": true,
+      "fallback": "#1c2447"
     }
   ]
 }

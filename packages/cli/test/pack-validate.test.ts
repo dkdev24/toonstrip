@@ -15,6 +15,34 @@ describe("validatePack", () => {
     expect(result.warnings).toEqual([]);
   });
 
+  it("accepts a shader backdrop and rejects one that never writes gl_FragColor", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "toonstrip-pack-"));
+    try {
+      mkdirSync(join(dir, "backdrops"), { recursive: true });
+      const pack = (file: string) =>
+        JSON.stringify({
+          name: "shader-pack",
+          version: "1.0.0",
+          license: "MIT",
+          characters: [],
+          backdrops: [{ id: "sky", type: "shader", file, fallback: "#a8d4f0" }],
+        });
+      writeFileSync(join(dir, "pack.json"), pack("backdrops/sky.glsl"));
+      writeFileSync(
+        join(dir, "backdrops", "sky.glsl"),
+        "precision highp float;uniform vec2 R;uniform float T;void main(){gl_FragColor=vec4(1.);}",
+      );
+      expect((await validatePack(dir)).ok).toBe(true);
+
+      writeFileSync(join(dir, "backdrops", "sky.glsl"), "void main(){}");
+      const broken = await validatePack(dir);
+      expect(broken.ok).toBe(false);
+      expect(broken.errors.some((e) => e.includes("gl_FragColor"))).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("rejects a directory with no pack.json", async () => {
     const result = await validatePack(tmpdir());
     expect(result.ok).toBe(false);
