@@ -6,7 +6,7 @@ Cross-session context memory. Update this file at the end of every session.
 
 **0.19.1, all packages published 2026-12-31** (schema 0.3.0, core 0.3.1, asset-packager 0.7.1, element 0.1.16, cli 0.2.8, pack-example 0.4.2,
 pack-comic-chat 0.1.2, astro 0.1.18, react 0.1.8, vue 0.1.7, next 0.1.3).
-Publish all at once with `pnpm -r publish`: it skips versions already on npm, so rerun it if one is missing.
+Publish all at once with `pnpm -r publish`: it skips versions already on npm. New versions can take several minutes to appear.
 Toolchain: Node 24 (`.nvmrc` 24.22.1) since 0.15.9, pnpm 12.31.0 since 2026-12-30; first git tag + GitHub release.
 
 ## Project Status
