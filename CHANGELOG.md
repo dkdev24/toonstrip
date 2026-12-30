@@ -6,6 +6,36 @@ shipped. Written for users; the engineering history behind each entry is in `WOR
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.19.1 — 2026-12-31
+
+**Packages:** `@toonstrip/asset-packager` 0.7.1.
+
+### Fixed
+
+- `toonstrip-pack build` could crash at random with a segmentation fault while saving images.
+
+### Changed
+
+- `toonstrip-pack` reads sheet input several times faster: the test sheets take 0.6 s instead of 2.9 s.
+  The packs it writes are the same.
+
+## 0.19.0 — 2026-12-31
+
+**Packages:** `@toonstrip/core` 0.3.1, `@toonstrip/element` 0.1.16, `@toonstrip/astro` 0.1.18,
+`@toonstrip/react` 0.1.8, `@toonstrip/vue` 0.1.7, `@toonstrip/next` 0.1.3, `@toonstrip/cli` 0.2.8,
+`@toonstrip/pack-example` 0.4.2, `@toonstrip/pack-comic-chat` 0.1.2.
+
+### Added
+
+- A backdrop can be a GLSL fragment shader instead of an image: `"type": "shader"` in `pack.json`.
+  Shader backdrops can move, and hold still for readers who prefer reduced motion. Where WebGL is not
+  available, and in images drawn by `toonstrip render`, the backdrop is a solid `fallback` colour. See
+  "Shader backdrops" in `docs/packs.md`.
+- `@toonstrip/pack-example`: `sky-meadow`, `sunset-hills`, `night-platform` and `new-year-fireworks`
+  backdrops.
+- `@toonstrip/pack-comic-chat`: `halftone-sky`, `screentone-hills` and `focus-lines` backdrops.
+- `toonstrip pack validate` checks that a shader backdrop's file exists and writes `gl_FragColor`.
+
 ## 0.18.1 — 2026-12-25
 
 **Packages:** `@toonstrip/element` 0.1.15, `@toonstrip/astro` 0.1.17, `@toonstrip/react` 0.1.7,
