@@ -4,6 +4,16 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
+## 0.19.1: asset-packager crash and slow sheets
+
+**Date:** 2026-12-31 (not published yet)
+
+- `canvas.encode()` runs on another thread and segfaults if its canvas is garbage-collected first (`@napi-rs/canvas` 0.1.100). It crashed vitest workers and could crash `toonstrip-pack build`. All calls now use `toBuffer()`, with identical bytes.
+- `register()` scans only the overlap and stops once a shift cannot win. Same results, `analyze()` on the sheet fixture 2.9 s to 0.6 s.
+- Bump: asset-packager 0.7.1. It pins core 0.3.1, so core must be published first.
+
+---
+
 ## 0.19.0: shader backdrops
 
 **Date:** 2026-12-30 (not published yet)

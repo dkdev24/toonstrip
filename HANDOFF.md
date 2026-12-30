@@ -4,7 +4,7 @@ Cross-session context memory. Update this file at the end of every session.
 
 ## Current Version
 
-**0.19.0, not published yet** (local: core 0.3.1, element 0.1.16, cli 0.2.8, pack-example 0.4.2,
+**0.19.1, not published yet** (local: core 0.3.1, asset-packager 0.7.1, element 0.1.16, cli 0.2.8, pack-example 0.4.2,
 pack-comic-chat 0.1.2, astro 0.1.18, react 0.1.8, vue 0.1.7, next 0.1.3;
 npm still schema 0.3.0, asset-packager 0.7.0 and the previous versions of the rest)
 Toolchain: Node 24 (`.nvmrc` 24.22.1) since 0.15.9, pnpm 12.31.0 since 2026-12-30; first git tag + GitHub release.
@@ -19,7 +19,7 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 
 ## Last Session
 
-2026-12-31 (`asset-packager` test flakes; no version bump, no publish): worker crash was `canvas.encode()` segfaulting when its canvas is garbage-collected (now `toBuffer()`; also hit real `toonstrip-pack build` runs), timeouts were a slow `register()` (same results, analyze about 5x faster). **`asset-packager` 0.7.0 on npm still has both: needs a patch release.** Prior: 2026-12-30 (pnpm 12, tooling only, no version bump or publish): `packageManager` 11.1.1 to 12.31.0 (#9), then the `minimatch` override floor to `^11.0.30` (CVE-2026-162207, Dependabot #118). Prior:
+2026-12-31 (`asset-packager` 0.7.1, not published): worker crash was `canvas.encode()` segfaulting when its canvas is garbage-collected (now `toBuffer()`; also hit real `toonstrip-pack build` runs), timeouts were a slow `register()` (same results, analyze about 5x faster). Bumped to 0.7.1, npm 0.7.0 still has both. **Publish `core` 0.3.1 before `asset-packager` 0.7.1**, which pins it; `CHANGELOG.md` still needs 0.19.0 and 0.19.1 entries. Prior: 2026-12-30 (pnpm 12, tooling only, no version bump or publish): `packageManager` 11.1.1 to 12.31.0 (#9), then the `minimatch` override floor to `^11.0.30` (CVE-2026-162207, Dependabot #118). Prior:
 2026-12-30 (0.19.0 shader backdrops; local commits only, not pushed/published):
 `PackedBackdrop` is now a union — image (as before) or `{type:"shader", file:"backdrops/x.glsl",
 animated?, fallback?}`. Element renders GLSL (uniforms `R`/`T`) via WebGL into the backdrop
