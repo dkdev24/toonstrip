@@ -41,7 +41,7 @@ pack-comic-chat halftone-sky/screentone-hills/focus-lines. Version bumps done (c
 
 ## Open Issues
 
-- **Check the lockfile diff after any re-resolving `pnpm install`**: pnpm 12 also moved the site's React peers 19 to 18 and one Vite 8 to 6, so the `minimatch` bump was edited in by hand.
+- **Check the lockfile diff after any dependency change.** pnpm 12's one-time peer reshuffle is done (2026-12-31: unused React 19 dropped, `packages/react` tests on Vite 6), so later diffs should be small.
 - **Dependabot #108**: patched in lockfile 2026-12-04 (ws 8.23.1 via override floor); alert closure pending Dependabot rescan.
 - **Publish with `pnpm publish`, never `npm publish`** (`workspace:*` deps; verify with
   `npm view <pkg>@<version> dependencies`).
