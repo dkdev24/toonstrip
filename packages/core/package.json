@@ -1,6 +1,6 @@
 {
   "name": "@toonstrip/core",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Framework-agnostic canvas rendering engine for toonstrip comic strips.",
   "license": "MIT",
   "type": "module",

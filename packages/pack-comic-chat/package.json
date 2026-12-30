@@ -1,6 +1,6 @@
 {
   "name": "@toonstrip/pack-comic-chat",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "The default toonstrip asset pack: the 15-character Microsoft Comic Chat roster and 3 backdrops.",
   "license": "MIT",
   "type": "module",

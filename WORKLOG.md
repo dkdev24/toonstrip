@@ -4,6 +4,16 @@ Persistent project history. Append entries; do not edit past entries.
 
 ---
 
+## 0.19.0: shader backdrops
+
+**Date:** 2026-12-30 (not published yet)
+
+- `PackedBackdrop` is a union: image as before, or `{type:"shader", file:"backdrops/x.glsl", animated?, fallback?}`. The element renders the GLSL ES 1.0 fragment shader (uniforms `R`/`T`) via WebGL into the backdrop canvas, animates with rAF unless reduced-motion or `animated:false`, and falls back to the solid `fallback` colour without WebGL; the CLI static render uses the fallback colour and `pack validate` checks the shader writes `gl_FragColor`.
+- pack-example gained sky-meadow, sunset-hills, night-platform; pack-comic-chat gained halftone-sky, screentone-hills, focus-lines. Raster backdrops unchanged.
+- Bumps: core 0.3.1, element 0.1.16, cli 0.2.8, pack-example 0.4.2, pack-comic-chat 0.1.2, astro 0.1.18, react 0.1.8, vue 0.1.7, next 0.1.3. schema and asset-packager unchanged.
+
+---
+
 ## 0.18.1 published
 
 **Date:** 2026-12-25
