@@ -91,5 +91,5 @@ export async function renderJoinPreview(packed: PackedCharacter[]): Promise<Buff
     ctx.fillText(origins, originX + CARD.pad, originY + CARD.height - CARD.pad + 4);
   }
 
-  return canvas.encode("png");
+  return canvas.toBuffer("image/png");
 }

@@ -22,8 +22,8 @@ for (const [id, { avatar, sheet }] of pack.characters) {
     // Every other column is mirrored, the way the renderer turns a figure round.
     drawFigure(ctx, sheet, figure, col * cell + (cell - figure.width * scale) / 2, (row + 1) * cell - figure.height * scale, scale, col % 2 === 1);
   }));
-  await writeFile(join(root, `build/${id}-all.png`), await canvas.encode("png"));
+  await writeFile(join(root, `build/${id}-all.png`), canvas.toBuffer("image/png"));
 }
 const size = 420, ids = [...pack.backdrops.keys()], sheet = createCanvas(size * 3, size * Math.ceil(ids.length / 3)), ctx = sheet.getContext("2d");
 ids.forEach((id, i) => ctx.drawImage(pack.backdrops.get(id), (i % 3) * size, Math.floor(i / 3) * size, size, size));
-await writeFile(join(root, "build/backdrops.png"), await sheet.encode("png"));
+await writeFile(join(root, "build/backdrops.png"), sheet.toBuffer("image/png"));

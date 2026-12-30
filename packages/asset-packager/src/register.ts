@@ -34,22 +34,25 @@ function maskOf(raster: Raster): Uint8Array {
   return mask;
 }
 
+/** Stops early, returning 1, once the shift can no longer score below `limit`. */
 function disagreement(
   cell: Uint8Array, reference: Uint8Array, width: number, height: number, dx: number, dy: number,
+  limit: number,
 ): number {
+  const left = Math.max(0, dx);
+  const right = Math.min(width, width + dx);
+  const top = Math.max(0, dy);
+  const bottom = Math.min(height, height + dy);
+  if (left >= right || top >= bottom) return 1;
+  const compared = (right - left) * (bottom - top);
   let differing = 0;
-  let compared = 0;
-  for (let y = 0; y < height; y++) {
-    const refY = y - dy;
-    if (refY < 0 || refY >= height) continue;
-    for (let x = 0; x < width; x++) {
-      const refX = x - dx;
-      if (refX < 0 || refX >= width) continue;
-      compared++;
-      if (cell[y * width + x] !== reference[refY * width + refX]) differing++;
-    }
+  for (let y = top; y < bottom; y++) {
+    const row = y * width;
+    const shift = (y - dy) * width - dx - row;
+    for (let i = row + left; i < row + right; i++) differing += cell[i]! ^ reference[i + shift]!;
+    if (differing / compared >= limit) return 1;
   }
-  return compared === 0 ? 1 : differing / compared;
+  return differing / compared;
 }
 
 /**
@@ -65,12 +68,12 @@ export function register(cell: Raster, reference: Raster): Registration {
   const a = maskOf(cell);
   const b = maskOf(reference);
 
-  let best: Registration = { ...NO_SHIFT, mismatch: disagreement(a, b, width, height, 0, 0) };
+  let best: Registration = { ...NO_SHIFT, mismatch: disagreement(a, b, width, height, 0, 0, Infinity) };
   const scan = (from: number, to: number, step: number, around: Registration): Registration => {
     let winner = around;
     for (let dy = from; dy <= to; dy += step) {
       for (let dx = from; dx <= to; dx += step) {
-        const mismatch = disagreement(a, b, width, height, around.dx + dx, around.dy + dy);
+        const mismatch = disagreement(a, b, width, height, around.dx + dx, around.dy + dy, winner.mismatch);
         if (mismatch < winner.mismatch) winner = { dx: around.dx + dx, dy: around.dy + dy, mismatch };
       }
     }

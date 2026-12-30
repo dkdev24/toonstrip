@@ -142,4 +142,6 @@ export function toCanvas(raster: Raster): Canvas {
   return canvas;
 }
 
+// Export with `toBuffer`, not `encode`: `encode` runs on another thread and segfaults
+// if the canvas is garbage-collected first (@napi-rs/canvas 0.1.100).
 export { createCanvas, loadImage };
