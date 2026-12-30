@@ -27,6 +27,7 @@ describe("pack-example renders through packages/core", () => {
       "sky-meadow",
       "sunset-hills",
       "night-platform",
+      "new-year-fireworks",
     ]);
     const cast: Cast = { manifest, sheets, backdrops };
 

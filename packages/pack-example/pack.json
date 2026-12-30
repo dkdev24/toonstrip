@@ -86,6 +86,13 @@
       "file": "backdrops/night-platform.glsl",
       "animated": true,
       "fallback": "#1c2447"
+    },
+    {
+      "id": "new-year-fireworks",
+      "type": "shader",
+      "file": "backdrops/new-year-fireworks.glsl",
+      "animated": true,
+      "fallback": "#101736"
     }
   ]
 }
