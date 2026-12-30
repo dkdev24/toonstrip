@@ -1,7 +1,7 @@
 {
   "name": "toonstrip-monorepo",
   "private": true,
-  "packageManager": "pnpm@11.1.1",
+  "packageManager": "pnpm@12.31.0",
   "license": "MIT",
   "scripts": {
     "build": "pnpm -r run build",
