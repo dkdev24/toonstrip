@@ -7,7 +7,7 @@ Cross-session context memory. Update this file at the end of every session.
 **0.19.0, not published yet** (local: core 0.3.1, element 0.1.16, cli 0.2.8, pack-example 0.4.2,
 pack-comic-chat 0.1.2, astro 0.1.18, react 0.1.8, vue 0.1.7, next 0.1.3;
 npm still schema 0.3.0, asset-packager 0.7.0 and the previous versions of the rest)
-Toolchain: Node 24 (`.nvmrc` 24.22.1) since 0.15.9; first git tag + GitHub release.
+Toolchain: Node 24 (`.nvmrc` 24.22.1) since 0.15.9, pnpm 12.31.0 since 2026-12-30; first git tag + GitHub release.
 
 ## Project Status
 
@@ -19,6 +19,7 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 
 ## Last Session
 
+2026-12-30 (pnpm 12, tooling only, no version bump or publish): `packageManager` 11.1.1 to 12.31.0 (#9), then the `minimatch` override floor to `^11.0.30` (CVE-2026-162207, Dependabot #118). Prior:
 2026-12-30 (0.19.0 shader backdrops; local commits only, not pushed/published):
 `PackedBackdrop` is now a union — image (as before) or `{type:"shader", file:"backdrops/x.glsl",
 animated?, fallback?}`. Element renders GLSL (uniforms `R`/`T`) via WebGL into the backdrop
@@ -40,6 +41,7 @@ pack-comic-chat halftone-sky/screentone-hills/focus-lines. Version bumps done (c
 
 ## Open Issues
 
+- **Check the lockfile diff after any re-resolving `pnpm install`**: pnpm 12 also moved the site's React peers 19 to 18 and one Vite 8 to 6, so the `minimatch` bump was edited in by hand. CI on `main` also had one `asset-packager` vitest worker crash (passed on rerun, cause unknown).
 - **Dependabot #108**: patched in lockfile 2026-12-04 (ws 8.23.1 via override floor); alert closure pending Dependabot rescan.
 - **Publish with `pnpm publish`, never `npm publish`** (`workspace:*` deps; verify with
   `npm view <pkg>@<version> dependencies`).
