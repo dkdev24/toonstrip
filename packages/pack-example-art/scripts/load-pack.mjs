@@ -10,7 +10,10 @@ export async function loadPack(dir) {
   for (const c of json.characters) {
     characters.set(c.id, { avatar: JSON.parse(await readFile(join(dir, c.manifest), "utf8")), sheet: await loadImage(join(dir, c.sheet)) });
   }
-  for (const b of json.backdrops) backdrops.set(b.id, await loadImage(join(dir, b.file)));
+  for (const b of json.backdrops) {
+    if (b.type === "shader") continue; // GLSL, not a raster image
+    backdrops.set(b.id, await loadImage(join(dir, b.file)));
+  }
   return { json, characters, backdrops };
 }
 
