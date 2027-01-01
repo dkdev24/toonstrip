@@ -19,7 +19,7 @@ stripped). M0–M15 done, 11 packages on npm, site live at
 
 ## Last Session
 
-2026-12-31 (`asset-packager` 0.7.1, published): worker crash was `canvas.encode()` segfaulting when its canvas is garbage-collected (now `toBuffer()`; also hit real `toonstrip-pack build` runs), timeouts were a slow `register()` (same results, analyze about 5x faster). Released as 0.7.1. Prior: 2026-12-30 (pnpm 12, tooling only, no version bump or publish): `packageManager` 11.1.1 to 12.31.0 (#9), then the `minimatch` override floor to `^11.0.30` (CVE-2026-162207, Dependabot #118). Prior:
+2027-01-01 (Dependabot #119 js-yaml, #122/#123 ws, #120/#121/#124 glob; override floors js-yaml `^4.3.3`, ws `^8.23.2`, glob `^15.0.5` — glob vuln range ran to 15.0.4 so 14.x could not close it; no version bump, no publish). Prior: 2026-12-31 (`asset-packager` 0.7.1, published): worker crash was `canvas.encode()` segfaulting when its canvas is garbage-collected (now `toBuffer()`; also hit real `toonstrip-pack build` runs), timeouts were a slow `register()` (same results, analyze about 5x faster). Released as 0.7.1. Prior: 2026-12-30 (pnpm 12, tooling only, no version bump or publish): `packageManager` 11.1.1 to 12.31.0 (#9), then the `minimatch` override floor to `^11.0.30` (CVE-2026-162207, Dependabot #118). Prior:
 2026-12-30 (0.19.0 shader backdrops):
 `PackedBackdrop` is now a union — image (as before) or `{type:"shader", file:"backdrops/x.glsl",
 animated?, fallback?}`. Element renders GLSL (uniforms `R`/`T`) via WebGL into the backdrop
